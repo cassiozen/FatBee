@@ -1,81 +1,44 @@
 # Fat Bee 🐝
 
-## A familiar keyboard with unfamiliar comfort
+**Fat Bee** is a compact mechanical keyboard that takes a gentle, scientific approach to ergonomics without making you relearn how to type.
 
 <p align="center" width="100%">
-  <img src="./fatbee.png" width="930" />
+  <img src="./fatbee.png" width="930" alt="Matte black FatBee from the typist’s viewpoint, showing the shallow V layout, split spacebars and full-width palm rest" />
 </p>
-
-**Fat Bee** is a compact mechanical keyboard that takes a gentle, scientific approach to ergonomics without making you relearn how to type.
 
 ## What?
 
-The keyboard layout we use today is ancient. Literally. It was designed in the 1800s to keep typewriters from jamming — not to keep your wrists from hurting.
+Ergonomic keyboards work. Most people still won't use them, because they look and feel intimidating.
 
-Modern ergonomic keyboards try to fix that, but many go too far. Curved key wells, columnar layouts, and deep splits can help *if* you’re willing to adapt. Most people aren't.
+Fat Bee goes after the four usual causes of strain, each with a small change:
 
-**Fat Bee bridges the gap between comfort and familiarity.**
-It's the kind of keyboard you can sit down at and just start using — whether you hunt and peck, type with two fingers, or mastered touch typing in high school.
+- **Bent wrists** (ulnar deviation) → a gentle 15° split
+- **Twisted forearms** (pronation) → progressive tenting up to 5° per side
+- **Wrists bent upward** (extension) → a built-in palm rest and low rear angle
+- **Hunched shoulders** → alphas centered in front of you, not off to the left
 
-## Gallery
+https://github.com/user-attachments/assets/14e2f8cb-7b00-433c-8e2f-561a3730e8e3
 
-<p align="center" width="100%">
-<img src="https://github.com/user-attachments/assets/25390f23-58d9-4b0c-93b7-53371545255d" width="940" />
-</p>
-
-## What's in this repo?
-
-- 3D-print case & palm rest source
-- PCB source (KiCad)
-- Keyboard layout (standard keyboard-layout-editor.com JSON)
-- ZMK profile (coming soon)
-
-## FatBee's Characteristics
-
-### 👐 Gently split layout  
-
-Just enough angle to align your hands naturally.  
-**Reduces ulnar deviation** — that awkward wrist bend that causes strain over time.
-
-### 🏕️ 5.5° tenting
-
-Raises the inner edge of the keyboard to match your forearm's natural rotation.  
-**Avoids pronation**, keeps your forearm bones from squeezing the carpal tunnel.
-
-### 🛏️ Built-in palm rest + low rear angle
-
-Supports your hands without forcing your wrists to bend upward.  
-**Prevents wrist extension**, a common source of fatigue.
-
-### 🧲 Centralized alphas
-
-Alphanumerics are dead center, not off to the left side.  
-**Keeps your arms and shoulders aligned** with your body.
-
-## The control cluster you didn’t know you needed
-
-While redesigning the layout, something unexpected happened.
-
-By centering the keys and adjusting row spacing, we created a weird little negative space on the left. Instead of ignoring it, we filled it with function:
-
-- **Escape**, aligned with the numeric row
-  (no layer gymnastics for `~` and `'`)
-- **Fn key + 3 utility buttons**:
-  - Volume up (tap), volume down (Fn+tap)  
-  - Brightness up/down  
-  - App switcher (like Cmd+Tab / Shift+Cmd+Tab)
+None of these changes is big enough to make you relearn how to type. Together, they add up to a keyboard that looks familiar and feels a lot better.
 
 ## Specs
 
-- 69 keys, number row, arrow cluster
-- Low-profile Choc switches
+| Feature | Details |
+|---|---|
+| Compact Layout | 69 keys, with a five-key control cluster on the left instead of a full function row |
+| Low-profile Switches | Kailh Choc V1, hot-swappable |
+| Connectivity | USB-C and Bluetooth Low Energy |
+| Battery | Protected single-cell LiPo, onboard USB charging |
+| Controller | Raytac MDBT50Q-1MV2 (nRF52840) |
 
-## Inspiration
+## Building your own
 
-- **Apple keyboards** – Subtly decreasing row stagger (between rows R2 and R3) since forever. Probably for style. Still, it adds up - used on FatBee.  
-- **[Jones layout](https://github.com/jpskenn/Jones)** – Combines centralized alphanumerics with non-staggered rows R2-R3.
-- **[Logitech Wave](https://www.logitech.com/en-us/products/keyboards/wave-keys.html)** - Despite feeling mushy and cheap, it does deliver great ergonomic improvements while still looking familiar.
+1. [Print the case and test the fit](3d_print/README.md). Try the small spacebar sample before printing the two full-size parts.
+2. [Plan the first flash](pcb/README.md#first-flash) before closing the case. A blank module needs an SWD programmer. USB updates require a compatible bootloader.
+3. [Assemble the keyboard](3d_print/README.md#assembly). The plate screws into the tray, not into the thin PCB.
+
+Want to change the layout? Open [keyboard-layout.json](keyboard-layout.json) in [Keyboard Layout Editor](https://www.keyboard-layout-editor.com/), then [rebuild the design](gen/README.md). The same layout drives both the PCB and the faceplate.
 
 ## License
 
-CERN Open Hardware Licence Version 2 - Weakly Reciprocal (CERN-OHL-W V2).
+[CERN Open Hardware Licence Version 2 – Weakly Reciprocal (CERN-OHL-W v2)](LICENSE).

@@ -1,1 +1,17 @@
 .DS_Store
+__pycache__/
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+
+# Local measurements and auxiliary exports, not files for the printer or fab.
+/3d_print/faceplate.json
+/3d_print/tray.json
+/3d_print/faceplate.stl
+/3d_print/tray.stl
+/3d_print/fatbee-battery-fit.step
+/pcb/fab/fatbee-flat.step
+/pcb/fab/fatbee-flat.dxf
+/pcb/fab/fatbee-assembly-bottom.svg
+/pcb/fab/pos.tmp.csv

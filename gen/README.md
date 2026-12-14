@@ -1,0 +1,55 @@
+# Rebuilding FatBee
+
+You can [print the parts](../3d_print/README.md) or [order a board](../pcb/JLCPCB.md) without running any of this. Use these scripts if you want to change the design or check how the files were made.
+
+The editable sources are [keyboard-layout.json](../keyboard-layout.json), the Python generators here, and the [project footprints](../pcb/fatbee.pretty/). The KiCad project is included so you can inspect it directly. Regeneration overwrites the schematic, board, project settings, fabrication files and printed parts. Save any manual edits first.
+
+## Requirements
+
+- KiCad **10** with the standard symbol, footprint and 3D model libraries, `kicad-cli`, and the KiCad Python bindings (`pcbnew` and NumPy). The reference build uses KiCad 10.0.8 on macOS.
+- [uv](https://docs.astral.sh/uv/) for Python 3.11 and the mechanical scripts' inline dependencies, including CadQuery 2.6.1 and trimesh 5.2.4. The first run may download packages.
+- A POSIX shell. Start from a clean checkout and close the KiCad project before rebuilding.
+
+From the repository root:
+
+```sh
+./gen/build.sh
+```
+
+On macOS the script looks for `KiCad/KiCad.app/Contents` in `~/Applications` and `/Applications`. Set `KICAD` to that `Contents` directory for a custom install. On other systems, put `kicad-cli` on `PATH` and set `KICAD_PYTHON` and `KICAD_SHARE` if `python3` and `/usr/share/kicad` aren't the correct paths.
+
+Unless `KICAD_CONFIG_HOME` is set, the build uses temporary library tables from the KiCad installation. If you supply your own configuration, make sure KiCad 10 can resolve the standard libraries. Don't disable assertions: the geometry checks use them.
+
+## Where to make changes
+
+| Source | Responsibility |
+|---|---|
+| [layout.py](layout.py) | Decode the root KLE file, map keys to row/column identities, and assign switch references. |
+| [progressive.py](progressive.py) | Shared curved section, seat recesses and projection onto the PCB neutral layer. |
+| [design.py](design.py) | Revision identifiers, pin assignments, netlist, BOM and part numbers. |
+| [board.py](board.py) | PCB boundary, internal slots, stabilizer openings and mounting datums. |
+| [routes.py](routes.py), [router.py](router.py) | Component placement, hand-routed paths, grid routing and copper exclusions. |
+| [build_plate.py](build_plate.py), [build_tray.py](build_tray.py), [soft_arc.py](soft_arc.py) | Switch seats, case, palm rest, support geometry and rear openings. |
+
+KLE coordinates are in key units with Y down. Here X points right, V points toward the USB port, and distances are in millimetres. Key 6 is at `(0, 30.646)`. The plate pitch is 18.05 mm **along the surface**. Switch centres on the flat PCB are developed at a depth of 3.15 mm (2.85 mm assumed gap plus half the 0.6 mm board). Copying the plate's top-view X coordinates into KiCad would misalign the keys.
+
+This is a generator for this 69-key design, not an arbitrary KLE converter. Changing row lengths, widths, column assignments or the splay may also require changes to the mapping, routing and mechanical clearances.
+
+## Build order and checks
+
+1. `build_plate.py` exports the faceplate and spacebar sample, reopens the STEP and meshes, and probes the seats and countersinks.
+2. `build_sch.py` generates the schematic. `build_pcb.py` reads its fields and net names, places the parts, routes the board and fills the pours.
+3. `checks.py` compares the board with the plate seats, mounting holes and intended nets, then runs KiCad ERC, DRC and schematic parity. The project disables the library-footprint mismatch check because the generator adjusts silkscreen. Other checks include paste, via and copper clearances.
+4. `build_fab.py` exports and checks the Gerber ZIP, BOM and component placement file. It also generates the schematic PDF, underside preview and flat board STEP.
+5. `build_tray.py` uses that STEP and the faceplate to check support bores, screws, port access and interference before exporting the assembly.
+6. `check_reliefs.py` reads the **actual Gerber ZIP** and checks the routed slots, circular ends, drills and continuous end bands with two cutter diameters. `battery_fit.py` checks a nominal cell, connector and lead envelope.
+
+The local seat and tray JSON, intermediate meshes, flat PCB STEP/DXF, assembly drawing and battery clearance model are build products, not separate designs. They are ignored by Git. The layout and assembly illustrations are static; refresh them separately if geometry changes. Timestamps and KiCad identifiers can differ between runs, so compare dimensions, netlists and manufacturing geometry rather than archive hashes alone.
+
+For an optional travel check, download [the reference Choc stabilizer STEP](https://github.com/koktoh/keyswitch_model/blob/2b6bcfac0032f1547e27b18b9a897e065e544b37/stabilizer/choc/step/stabilizer_2u.step) and run this after the main build:
+
+```sh
+uv run --python 3.11 gen/check_stabilizers.py /path/to/stabilizer_2u.step
+```
+
+The community model is not bundled. These are nominal clearance checks, not measurements of actual switch fit, solder strain or reliability.

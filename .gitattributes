@@ -1,0 +1,4 @@
+*.step binary
+*.3mf binary
+*.stl binary
+pcb/fab/*.csv text eol=crlf

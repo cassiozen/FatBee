@@ -1,0 +1,60 @@
+# Printing and assembling FatBee
+
+There are **two parts**. The switches clip into the curved faceplate. The palm rest, battery bay, locating pins and screw bosses are all part of the lower tray.
+
+| Part | Print mesh | CAD | Overall size in mm |
+|---|---|---|---|
+| Faceplate 1.3 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
+| Tray 1.2 | [3MF](tray.3mf) | [STEP](tray.step) | 303 × 209.51 × 24.01 |
+| Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
+
+Use these with [PCB 1.9](../pcb/README.md). If you've already printed tray 1.2 with the H3 boss under left Shift, you can reuse it. Use the new faceplate: the T, G, Y and H openings have moved. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+
+![Front, side and underside profiles of the assembled case](../images/profile.png)
+
+## Before the full print
+
+Print the small test piece flat, **wire channel up**, at 100% in millimetres. Test one Choc V1 switch, a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, and your 2.5u keycap. Check that the clips engage and that the key returns after a press at either end. The nominal housing clearance is only 0.05 mm per side. Adjust the print process if necessary, not the scale of the keyboard.
+
+Check your keycap skirts too. The layout uses **18.05 mm pitch measured along the surface**. Projecting 17.5 × 16.5 mm rectangular caps 1 mm above the seats leaves about 0.42 mm between Y and U, 0.43 mm between T and Y and 0.40 mm between the spacebars. At 18 × 17 mm even a 1.5 mm corner radius leaves an overlap in projection at Y/U. Actual taper, corner radii and travel matter. The sample only tests the spacebar hardware.
+
+## Slicing
+
+The 3MF files contain full-scale meshes in assembly coordinates. They don't include a printer profile, supports or toolpaths. Import each part separately and use your own printer and material settings. The contrasting colours in the illustrations distinguish the parts; both can be printed in black.
+
+- **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 210 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
+- **Choose orientation for the surfaces that matter.** Preview the overhangs, first-layer contact and support removal. A rear-edge-down print starts on small separated patches and needs good adhesion and lateral support. The plate's curved top and underside aren't flat bed faces.
+- Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. The clip lips are 1.2 mm thick; the reinforcing ribs are 2.1 mm.
+- Check for warping before assembly. The tray sits directly on a flat desk without feet. The rear rises under the USB port, but the front and the area beneath the battery should not rock.
+
+## Hardware
+
+- 69 Choc V1 switches and matching caps, including two 2.5u spacebars. The PCB BOM includes **sockets**, not switches.
+- Two sets of Choc V1 stabilizers with 24 mm stem spacing. The sample and clearance checks use [this community reference model](https://github.com/koktoh/keyswitch_model/blob/2b6bcfac0032f1547e27b18b9a897e065e544b37/stabilizer/choc/step/stabilizer_2u.step), not a manufacturer tolerance drawing.
+- Six **1.6 × 8 mm self-tapping screws for plastic**, 90° countersunk flat heads, 3.0 mm head diameter. Length includes the head. Check your fastener drawing against the 2.0 mm through holes, 3.3 mm countersinks and 1.25 × 7 mm pilots. Confirm the recommended pilot for the filament. No inserts.
+- For wireless use, a protected single-cell LiPo. See below.
+
+![Faceplate underside, tray screw bosses, support tips and battery bay](../images/supports.png)
+
+## Battery
+
+The reference pack is the [Adafruit 1578](https://www.adafruit.com/product/1578), a protected 500 mAh 3.7 V LiPo, 36 × 29 × 4.75 mm, with a two-pin JST-PH plug. The pack isn't part of the PCB assembly order.
+
+![Battery location and lead path through the rear gap of the bay](../images/battery.png)
+
+1. With USB and the cell disconnected, place the pack flat in the bay, slightly left of centre. With the rear ports at the top, leave 3 mm on the left, 15 mm on the right and 2.5 mm front and rear. Use removable battery adhesive up to 0.5 mm thick. Don't clamp or compress the cell.
+2. Route the leads through the gap in the rear rail, between the support posts, into J2 from the right. Keep the loop low and away from solder joints and the charger. The model uses about 81 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
+3. **Check polarity with a meter before connecting.** J2 pin 1 (`+`, toward the rear) is battery positive; pin 2 is ground. Keyed JST-PH plugs are sold wired both ways. Don't connect a reversed or uncertain pack.
+
+For a substitute, stay within **50 × 30 × 5 mm** including protection and wrap. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.29 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
+
+## Assembly
+
+1. Clear support material. Test the empty plate and tray together. The perimeter ledge, six screw bosses and five support tips should meet without force. Check USB and power-switch access.
+2. With the battery disconnected, [program and test the controller](../pcb/README.md#first-flash) before final assembly. The tray has underside openings for reset and SWD; the slide switch is accessible through the rear wall.
+3. [Trial-form the PCB](../pcb/README.md#forming-and-fit) before installing it. The screws and switches are not forming tools. Fit the stabilizers with the wire toward the rear. Support the backs of the sockets during insertion so a bent pin cannot push a socket off its pads.
+4. With USB unplugged and the switch off, install the battery if used. Check polarity, plug it in and lower the assembly straight onto the posts, keeping the leads clear. Six bosses go through the large holes, four pins through smaller holes, and the centre post through the round window between the spacebars.
+5. Start all six screws from above, perpendicular to their local wing. Tighten gently by hand in alternating pairs. Stop when the heads seat. **Install H3 before fitting the left Shift cap.** The screws seat the plate on the bosses; they shouldn't clamp the PCB.
+6. Fit the caps last. Check full travel and return, especially R/T/Y/U, G/H/B and both ends of each spacebar. To open the case, unplug USB, switch off, remove the obstructing keycaps and lift the plate only enough to disconnect the battery.
+
+The solid and mesh checks don't account for printed tolerances or the stiffness of an assembled board. Treat this as a prototype fit test.
