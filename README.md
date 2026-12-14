@@ -3,7 +3,7 @@
 ## A familiar keyboard with unfamiliar comfort
 
 <p align="center" width="100%">
-  <img src="./fatbee.png" width="930" alt="Matte black FatBee from the typist’s viewpoint, showing the shallow V layout, split spacebars and full-width palm rest" />
+  <img src="./fatbee.png" width="930" alt="Matte black FatBee seen from the typist’s perspective, with orange Escape and arrow keys, a shallow V layout, split spacebars and a full-width palm rest" />
 </p>
 
 **Fat Bee** is a compact mechanical keyboard that takes a gentle approach to ergonomics without making you relearn how to type.
