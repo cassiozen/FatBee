@@ -17,6 +17,8 @@ Fat Bee goes after the four usual causes of strain, each with a small change:
 - **Wrists bent upward** (extension) → a built-in palm rest and low rear angle
 - **Hunched shoulders** → alphas centered in front of you, not off to the left
 
+https://github.com/user-attachments/assets/14e2f8cb-7b00-433c-8e2f-561a3730e8e3
+
 None of these changes is big enough to make you relearn how to type. Together, they add up to a keyboard that looks familiar and feels a lot better.
 
 ## Specs
