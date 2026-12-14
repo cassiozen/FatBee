@@ -1,4 +1,4 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png"><img src="images/logo.png" width="50" align="middle" alt="" /></picture> Fat Bee
+# <picture><source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png"><img src="images/logo.png" width="80" valign="middle" alt="" /></picture> Fat Bee
 
 **Fat Bee** is a compact mechanical keyboard that takes a gentle, scientific approach to ergonomics without making you relearn how to type.
 
