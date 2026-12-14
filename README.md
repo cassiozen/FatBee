@@ -12,8 +12,8 @@ Ergonomic keyboards work. Most people still won't use them, because they look an
 
 Fat Bee goes after the four usual causes of strain, each with a small change:
 
-- **Bent wrists** (ulnar deviation) → a gentle 13.5° split
-- **Twisted forearms** (pronation) → progressive tenting up to 5.61° per side
+- **Bent wrists** (ulnar deviation) → a gentle 15° split
+- **Twisted forearms** (pronation) → progressive tenting up to 5° per side
 - **Wrists bent upward** (extension) → a built-in palm rest and low rear angle
 - **Hunched shoulders** → alphas centered in front of you, not off to the left
 
