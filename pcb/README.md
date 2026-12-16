@@ -2,7 +2,7 @@
 
 One thin board follows the curve of the [printed faceplate](../3d_print/README.md). It carries 69 Choc V1 hot-swap sockets, the nRF52840 controller, USB-C data and power, and a charger for a single protected LiPo cell. There's no separate controller board to plug in.
 
-**Prototype, not production tested.** An earlier 0.6 mm board bent successfully, but it didn't have hot-swap sockets. Start with bare boards. Test forming, socket engagement, solder integrity and the power path before ordering a populated batch.
+**Prototype, not production tested.** 
 
 ![Underside of PCB 1.9, USB connector at the top](../images/pcb-bottom.png)
 
@@ -30,14 +30,6 @@ Have the factory confirm it can handle this width at 0.6 mm, including temporary
 
 This is a **one-time static bend** of thin rigid FR-4, not a flex circuit. The two long slots flank the six central keys (6, T, Y, G, H and B). They stop 22 mm before the rear edge and turn outward above the spacebars. The short 7 mm slot below 6 is separate. All three have 1.10 mm channels and Ø2 mm circular ends, milled as part of the contours.
 
-### What's up with all those screws?
-
-The board has to bend, but you shouldn't feel it flex every time you press a key. Six screws transfer load from the plate directly to the tray bosses. The PCB has six Ø4.1 mm boss holes, four independent Ø2.2 mm pin holes and an Ø8.6 mm centre window. The narrowest pin-to-slot web is about 1.01 mm at H9. Don't extend the slots or pull a misaligned board into place with the screws.
-
-1. Check the factory's outline and drill overlay. Look for intact circular ends, uninterrupted front and rear bands, and four separate stabilizer stem windows.
-2. Check continuity flat. Support the centre and wings on a smooth former, then check again in the intended curve and after 24 hours. Don't crease or repeatedly bend it. Inspect the rear trace crossings, slot ends, holes and solder joints for cracking, whitening or intermittent connections.
-3. Dry-fit the [printed parts](../3d_print/README.md). Check H9 beside R and H10 beside U, the gap below 6, and the two spacebars. The recessed seats need about 0.20 mm of local movement; the spacebars need up to 0.45 mm and about 0.96° relative to the nominal smooth board.
-4. On the first assembled board, test all 69 keys, USB data, BLE range, charging, sleep current and low-battery behaviour. A clean design-rule check cannot predict local strain, antenna performance or solder fatigue.
 
 ### Sockets and USB-C
 

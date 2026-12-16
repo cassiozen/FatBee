@@ -8,18 +8,19 @@
 
 ## What?
 
-Ergonomic keyboards work. Most people still won't use them, because they look and feel intimidating.
+Ergonomic keyboards work. Yet, most people won't use them because they look and feel intimidating.
 
-Fat Bee goes after the four usual causes of strain, each with a small change:
+Fat Bee goes after four causes of strain, each with a small change:
 
 - **Bent wrists** (ulnar deviation) → a gentle 15° split
 - **Twisted forearms** (pronation) → progressive tenting up to 5° per side
 - **Wrists bent upward** (extension) → a built-in palm rest and low rear angle
 - **Hunched shoulders** → alphas centered in front of you, not off to the left
 
+None of these changes is big enough to make you relearn how to type. But together, they add up to a keyboard that delivers meaningful ergonomic benefits.
+
 https://github.com/user-attachments/assets/dfc12399-5ba2-4ae7-ae2f-eb82c90d32e5
 
-None of these changes is big enough to make you relearn how to type. Together, they add up to a keyboard that looks familiar and feels a lot better.
 
 ## A bigger B. Not a bigger learning curve.
 
@@ -27,7 +28,7 @@ None of these changes is big enough to make you relearn how to type. Together, t
 
 You're technically supposed to type `B` with your left hand.<br />But habits are habits.
 
-A slightly wider B key bridges the two halves of FatBee, making room for the split without leaving a gap — or asking you to change which hand you&nbsp;type&nbsp;B&nbsp;with.
+A slightly wider B key bridges the two halves of FatBee, making room for the split without leaving a gap (or asking you to change which hand you&nbsp;type&nbsp;B&nbsp;with.)
 
 <br clear="all" />
 
