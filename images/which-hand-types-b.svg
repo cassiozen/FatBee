@@ -18,7 +18,7 @@
   </style>
   <defs>
     <rect id="key" x="-18.5" y="-17.5" width="37" height="35" rx="5"/>
-    <rect id="space" x="-49" y="-17.5" width="98" height="35" rx="5"/>
+    <rect id="space" x="-44" y="-17.5" width="88" height="35" rx="5"/>
   </defs>
 
   <g transform="translate(54 29.5) rotate(6.75)"><use href="#key"/><text y="4.6">E</text></g>
@@ -46,6 +46,6 @@
   <g transform="translate(249 114) rotate(-6.75)"><use href="#key"/><text y="4.6">M</text></g>
   <g transform="translate(289 109) rotate(-6.75)"><use href="#key"/><text y="4.6">,</text></g>
 
-  <use href="#space" transform="translate(107 159) rotate(6.75)"/>
-  <use href="#space" transform="translate(213 159) rotate(-6.75)"/>
+  <use href="#space" transform="translate(109.5 159.3) rotate(6.75)"/>
+  <use href="#space" transform="translate(210.5 159.3) rotate(-6.75)"/>
 </svg>

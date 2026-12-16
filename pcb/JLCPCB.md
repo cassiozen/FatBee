@@ -1,6 +1,6 @@
-# Ordering FatBee PCB 1.9 at JLCPCB
+# Ordering FatBee PCB 1.10 at JLCPCB
 
-Pair this board with [faceplate 1.4 and tray 1.2](../3d_print/README.md). Order the board flat. **Start with bare boards.** Check the bend and a few sockets before spending money on assembly. This revision has not yet been tested in hardware.
+Pair this board with [faceplate 1.5 and tray 1.2](../3d_print/README.md). Order the board flat. **Start with bare boards.** Check the bend and a few sockets before spending money on assembly. This revision has not yet been tested in hardware.
 
 ## Files to upload
 
@@ -36,7 +36,7 @@ The board exceeds the recommended 250 mm panel dimension; do not panelize it you
 - **23 part numbers, 166 placements, all bottom.** SW1–SW69 are 69 sockets, not switches. D1–D69 are 69 separate matrix diodes. J3 is an unpopulated SWD header pattern. No assembly parts are fitted at the mechanical supports.
 - The placement file uses absolute millimetres with the same origin as the Gerbers. Negative Y is expected. Angles are counterclockwise in degrees, normalized to [0, 360). Do not mirror coordinates or apply a blanket rotation. The socket pick points are offset from the switch centres. SW71 uses the centre of the fixed case, 0.30 mm toward the rear from the PCM12 footprint origin.
 - Compare against the [KiCad board](fatbee.kicad_pcb) viewed from underneath, with USB at the rear. The [build script](../gen/README.md) also produces a mirrored `pcb/fab/fatbee-assembly-bottom.svg` locally. Confirm the socket contact holes line up, especially SW8 and the angled centre keys. Verify the pin-1 end of U1/U2/U3/Q1, antenna direction, cathodes on D1–D72, USB-C opening and four shell slots, battery connector pin 1 (+), and slider direction. JLCPCB library rotations and actual pickup offsets require factory confirmation.
-- Verify the `FatBee 1.9` silkscreen and H3 beside SW46 (left Shift). In the supplied absolute drill coordinates, the Ø4.1 mm hole is at X68.277 Y−111.961.
+- Verify the `FatBee 1.10` silkscreen and H3 beside SW46 (left Shift). In the supplied absolute drill coordinates, the Ø4.1 mm hole is at X68.277 Y−111.961.
 - J1: **two 0.60 × 1.40 mm** plated slots nearest the board edge, **two 0.60 × 1.70 mm** plated slots beside the contacts, 8.65 mm across and 4.18 mm between pairs. Two Ø0.60 mm non-plated locating holes are 5.78 mm apart and 5.79 mm from the board edge. Check all 12 physical lands for the 16 contacts, including the shared GND and VBUS pairs.
 - The GM1 has one exterior and **eight internal contours**: two long slots incorporating the four wire-clip pockets, one short horizontal slot, four separate stabilizer stem openings and the Ø8.60 mm centre window. All three slots are 1.10 mm wide. The six **Ø2.00 mm circular ends are part of the routed contours**. Do not add drill hits, tabs, overcuts or webs there.
 - Check the independent **7.00 mm overall** horizontal relief between SW8 (6) and SW22/SW23 (T/Y). Its end centres are at X177.00 and X182.00, both Y−79.65 in the supplied absolute Gerber coordinates. Do not connect it to the long slots.
