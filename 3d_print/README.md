@@ -4,19 +4,21 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.3 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
+| Faceplate 1.4 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
 | Tray 1.2 | [3MF](tray.3mf) | [STEP](tray.step) | 303 × 209.51 × 24.01 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
 
-Use these with [PCB 1.9](../pcb/README.md). If you've already printed tray 1.2 with the H3 boss under left Shift, you can reuse it. Use the new faceplate: the T, G, Y and H openings have moved. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use these with [PCB 1.9](../pcb/README.md). You can reuse tray 1.2 with the H3 boss under left Shift. Faceplate 1.4 keeps the switch centres from 1.3 but narrows each opening by 0.05 mm per side to **13.8 × 13.9 mm** for a firmer snap. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
 ## Before the full print
 
-Print the small test piece flat, **wire channel up**, at 100% in millimetres. Test one Choc V1 switch, a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, and your 2.5u keycap. Check that the clips engage and that the key returns after a press at either end. The nominal housing clearance is only 0.05 mm per side. Adjust the print process if necessary, not the scale of the keyboard.
+Print the [fit sample](spacebar-fit-test.stl) flat, **wire channel up**, at 100% in millimetres. It uses the same switch opening and 1.2 mm lip as the plate. Insert a Choc V1 switch from the flat side. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out. Don't force the switch or scale the keyboard to correct the fit.
 
-Check your keycap skirts too. The layout uses **18.05 mm pitch measured along the surface**. Projecting 17.5 × 16.5 mm rectangular caps 1 mm above the seats leaves about 0.42 mm between Y and U, 0.43 mm between T and Y and 0.40 mm between the spacebars. At 18 × 17 mm even a 1.5 mm corner radius leaves an overlap in projection at Y/U. Actual taper, corner radii and travel matter. The sample only tests the spacebar hardware.
+Fit a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.5u keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
+
+Check your keycap skirts too. The layout uses **18.05 mm pitch measured along the surface**. Projecting 17.5 × 16.5 mm rectangular caps 1 mm above the seats leaves about 0.42 mm between Y and U, 0.43 mm between T and Y and 0.40 mm between the spacebars. At 18 × 17 mm even a 1.5 mm corner radius leaves an overlap in projection at Y/U. Actual taper, corner radii and travel matter. The sample doesn't test spacing between keys.
 
 ## Slicing
 

@@ -240,8 +240,8 @@ def check_seats(mesh, features):
         probe(p + 2*z, -z, None, f"{name} through opening")
         if ":" not in name:
             for s in (-1, 1):
-                probe(p - 0.55*z, s*x, 6.95, f"{name} half width")
-                probe(p - 0.55*z, s*y, 7, f"{name} half height")
+                probe(p - 0.55*z, s*x, layout.CUT[0]/2, f"{name} half width")
+                probe(p - 0.55*z, s*y, layout.CUT[1]/2, f"{name} half height")
                 probe(p + s*7.4*x - 4*z, z, 4 - STOCK, f"{name} clip shoulder")
                 for axis in (x, y):
                     probe(p + s*7.4*axis + 2*z, -z, 2, f"{name} seat")
