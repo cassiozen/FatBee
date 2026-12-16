@@ -4,21 +4,21 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.4 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
+| Faceplate 1.5 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
 | Tray 1.2 | [3MF](tray.3mf) | [STEP](tray.step) | 303 × 209.51 × 24.01 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
 
-Use these with [PCB 1.9](../pcb/README.md). You can reuse tray 1.2 with the H3 boss under left Shift. Faceplate 1.4 keeps the switch centres from 1.3 but narrows each opening by 0.05 mm per side to **13.8 × 13.9 mm** for a firmer snap. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Pair faceplate 1.5 with [PCB 1.10](../pcb/README.md). The two 2.25U spacebars and five modifiers have new switch centres, so don't mix this pair with faceplate 1.4 or PCB 1.9. You can reuse tray 1.2 with the H3 boss under left Shift. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
 ## Before the full print
 
-Print the [fit sample](spacebar-fit-test.stl) flat, **wire channel up**, at 100% in millimetres. It uses the same switch opening and 1.2 mm lip as the plate. Insert a Choc V1 switch from the flat side. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out. Don't force the switch or scale the keyboard to correct the fit.
+Print the [fit sample](spacebar-fit-test.stl) flat, **wire channel up**, at 100% in millimetres. It uses the same 13.8 × 13.9 mm switch opening and 1.2 mm lip as the plate. Insert a Choc V1 switch from the flat side. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out. Don't force the switch or scale the keyboard to correct the fit.
 
-Fit a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.5u keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
+Fit a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.25U keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
 
-Check your keycap skirts too. The layout uses **18.05 mm pitch measured along the surface**. Projecting 17.5 × 16.5 mm rectangular caps 1 mm above the seats leaves about 0.42 mm between Y and U, 0.43 mm between T and Y and 0.40 mm between the spacebars. At 18 × 17 mm even a 1.5 mm corner radius leaves an overlap in projection at Y/U. Actual taper, corner radii and travel matter. The sample doesn't test spacing between keys.
+Check your keycap skirts too. The layout uses **18.05 mm pitch measured along the surface**. Projecting rectangular caps 1 mm above the seats (17.5 × 16.5 mm for 1U, 40.06 × 16.5 mm for 2.25U) leaves minimum gaps of about 0.42 mm between Y and U, 0.43 mm between T and Y and 2.63 mm between the spacebars. At 18 × 17 mm even a 1.5 mm corner radius leaves an overlap in projection at Y/U. Actual taper, corner radii and travel matter. The sample doesn't test spacing between keys.
 
 ## Slicing
 
@@ -31,7 +31,7 @@ The 3MF files contain full-scale meshes in assembly coordinates. They don't incl
 
 ## Hardware
 
-- 69 Choc V1 switches and matching caps, including two 2.5u spacebars. The PCB BOM includes **sockets**, not switches.
+- 69 Choc V1 switches and matching caps, including two 2.25U spacebars with stabilizer mounts 12 mm either side of the switch. Left Ctrl and Alt are 1.25U, left Cmd is 1.5U, right Cmd is 1.25U and Opt is 1U. The PCB BOM includes **sockets**, not switches.
 - Two sets of Choc V1 stabilizers with 24 mm stem spacing. The sample and clearance checks use [this community reference model](https://github.com/koktoh/keyswitch_model/blob/2b6bcfac0032f1547e27b18b9a897e065e544b37/stabilizer/choc/step/stabilizer_2u.step), not a manufacturer tolerance drawing.
 - Six **1.6 × 8 mm self-tapping screws for plastic**, 90° countersunk flat heads, 3.0 mm head diameter. Length includes the head. Check your fastener drawing against the 2.0 mm through holes, 3.3 mm countersinks and 1.25 × 7 mm pilots. Confirm the recommended pilot for the filament. No inserts.
 - For wireless use, a protected single-cell LiPo. See below.

@@ -1,10 +1,10 @@
-# FatBee PCB 1.9
+# FatBee PCB 1.10
 
 One thin board follows the curve of the [printed faceplate](../3d_print/README.md). It carries 69 Choc V1 hot-swap sockets, the nRF52840 controller, USB-C data and power, and a charger for a single protected LiPo cell. There's no separate controller board to plug in.
 
 **Prototype, not production tested.** 
 
-![Underside of PCB 1.9, USB connector at the top](../images/pcb-bottom.png)
+![Underside of PCB 1.10, USB connector at the top](../images/pcb-bottom.png)
 
 Viewed from underneath. Some parts, including the sockets, have no 3D model and appear as pads.
 
@@ -20,7 +20,9 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.4**, tray **1.2**. No spacers for this prototype. |
+| Matching prints | Faceplate **1.5**, tray **1.2**. No spacers for this prototype. |
+
+PCB 1.10 moves seven bottom-row sockets for the two 2.25U spacebars and revised modifiers. Use the matching faceplate even if you already have a 1.4 print. The switch references and electrical matrix are unchanged.
 
 Have the factory confirm it can handle this width at 0.6 mm, including temporary rails, fixturing and depanelization. The Gerber ZIP is all you need for bare boards. Switches, caps, stabilizers, fasteners and the cell are separate purchases.
 

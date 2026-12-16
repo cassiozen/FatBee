@@ -8,8 +8,8 @@ from collections import OrderedDict
 import layout
 
 NS = uuid.UUID("6f2c1d0e-fa7b-4bee-9000-000000000000")
-REV, DATE = "1.9", "2026-12-14"
-PLATE_REV = "1.4"  # tighter Choc V1 openings, same switch centres as 1.3
+REV, DATE = "1.10", "2026-12-16"
+PLATE_REV = "1.5"  # 2.25U spacebars and revised bottom-row switch centres
 MOUNT_REV = "1.2"  # pcb_rev in the plate/tray metadata identifies the mounting pattern
 
 

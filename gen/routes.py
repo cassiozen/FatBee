@@ -218,9 +218,10 @@ def matrix_rows(c):
                           (2.5, -7), (4, -5.5), (4, -1.5), (5.5, 0))]
             if r == 4:
                 # Pass between the moving stem and the wire-clip relief under the outer stab.
+                # Extend the flat run past the clip so the 45° return clears the fixed Ø2 stop.
                 space = KEY[zone + "SPC"]
                 sx = loc(space, -12 if zone == "L" else 12, 0, ang)[0]
-                path += [(sx - 6, y), (sx - 3, y - 3), (sx + 3, y - 3), (sx + 6, y)]
+                path += [(sx - 7, y), (sx - 4, y - 3), (sx + 4, y - 3), (sx + 7, y)]
             c.line(B, f"ROW{r}", [rot(p, ang) for p in path + [(x1, y)]], WD)
             c.row_end[(zone, r)] = (x0, x1, y)
 
