@@ -23,11 +23,11 @@ None of these changes is big enough to make you relearn how to type. Together, t
 
 ## A bigger B. Not a bigger learning curve.
 
-<img align="left" src="images/which-hand-types-b.svg" width="35%" alt="A wider orange B key bridges the split between V and N above the two spacebars." />
+<img align="left" src="images/which-hand-types-b.svg" width="28%" alt="A wider orange B key bridges the split between V and N above the two spacebars." />
 
-You're technically supposed to type `B` with your left hand. But habits are habits.
+You're technically supposed to type `B` with your left hand.<br />But habits are habits.
 
-A slightly wider B key bridges the two halves of FatBee, making room for the split without leaving a gap — or asking you to change which hand you type B with.
+A slightly wider B key bridges the two halves of FatBee, making room for the split without leaving a gap — or asking you to change which hand you&nbsp;type&nbsp;B&nbsp;with.
 
 <br clear="all" />
 
