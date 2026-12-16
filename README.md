@@ -3,7 +3,7 @@
 **Fat Bee** is a compact mechanical keyboard that takes a gentle, scientific approach to ergonomics without making you relearn how to type.
 
 <p align="center" width="100%">
-  <img src="./fatbee.png" width="930" alt="Matte black FatBee from the typist’s viewpoint, showing the shallow V layout, split spacebars and full-width palm rest" />
+  <img src="./fatbee.png" width="900" alt="Matte black FatBee from the typist’s viewpoint, showing the shallow V layout, split spacebars and full-width palm rest" />
 </p>
 
 ## What?
@@ -17,7 +17,7 @@ Fat Bee goes after the four usual causes of strain, each with a small change:
 - **Wrists bent upward** (extension) → a built-in palm rest and low rear angle
 - **Hunched shoulders** → alphas centered in front of you, not off to the left
 
-https://github.com/user-attachments/assets/14e2f8cb-7b00-433c-8e2f-561a3730e8e3
+https://github.com/user-attachments/assets/dfc12399-5ba2-4ae7-ae2f-eb82c90d32e5
 
 None of these changes is big enough to make you relearn how to type. Together, they add up to a keyboard that looks familiar and feels a lot better.
 
