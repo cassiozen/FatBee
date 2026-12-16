@@ -20,7 +20,7 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.3**, tray **1.2**. No spacers for this prototype. |
+| Matching prints | Faceplate **1.4**, tray **1.2**. No spacers for this prototype. |
 
 Have the factory confirm it can handle this width at 0.6 mm, including temporary rails, fixturing and depanelization. The Gerber ZIP is all you need for bare boards. Switches, caps, stabilizers, fasteners and the cell are separate purchases.
 

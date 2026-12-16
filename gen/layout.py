@@ -17,7 +17,7 @@ KLE = json.loads(SOURCE.read_text())
 
 PITCH = 18.05   # mm per key unit along the tented plate
 V6 = 30.646     # V of key 6; arbitrary datum, every V in gen/ hangs on it
-CUT = (13.9, 14.0)   # plate cutout of one switch
+CUT = (13.8, 13.9)   # Choc V1 opening, local width × height in mm
 # Ring-free prototype 1: retain the original seat datum. This is a fit target,
 # not a guaranteed seating height for a given CPG135001S30 socket lot.
 PLATE_TO_PCB = 2.85
