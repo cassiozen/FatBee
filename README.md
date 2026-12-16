@@ -21,6 +21,16 @@ https://github.com/user-attachments/assets/dfc12399-5ba2-4ae7-ae2f-eb82c90d32e5
 
 None of these changes is big enough to make you relearn how to type. Together, they add up to a keyboard that looks familiar and feels a lot better.
 
+## A bigger B. Not a bigger learning curve.
+
+<img align="left" src="images/which-hand-types-b.svg" width="28%" alt="A wider orange B key bridges the split between V and N above the two spacebars." />
+
+You're technically supposed to type `B` with your left hand.<br />But habits are habits.
+
+A slightly wider B key bridges the two halves of FatBee, making room for the split without leaving a gap — or asking you to change which hand you&nbsp;type&nbsp;B&nbsp;with.
+
+<br clear="all" />
+
 ## Specs
 
 | Feature | Details |

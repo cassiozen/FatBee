@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 194" width="640" height="388"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Which hand types B?</title>
+  <desc id="desc">The orange B key sits level with V and N, centered above the gap between the two spacebars.</desc>
+  <style>
+    svg { color: #202124; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #faf9f6; }
+    }
+    rect { fill: currentColor; fill-opacity: .05; stroke: currentColor; stroke-opacity: .42; }
+    text {
+      fill: currentColor;
+      font: 500 13px "Avenir Next", "Helvetica Neue", "Liberation Sans", sans-serif;
+      text-anchor: middle;
+    }
+    #b rect { fill: #ff802e; fill-opacity: 1; stroke: none; }
+    #b text { fill: #271506; font-weight: 700; }
+  </style>
+  <defs>
+    <rect id="key" x="-18.5" y="-17.5" width="37" height="35" rx="5"/>
+    <rect id="space" x="-49" y="-17.5" width="98" height="35" rx="5"/>
+  </defs>
+
+  <g transform="translate(54 29.5) rotate(6.75)"><use href="#key"/><text y="4.6">E</text></g>
+  <g transform="translate(94.5 34.3) rotate(6.75)"><use href="#key"/><text y="4.6">R</text></g>
+  <g transform="translate(135 39) rotate(3.2)"><use href="#key"/><text y="4.6">T</text></g>
+  <g transform="translate(176 39) rotate(-3.2)"><use href="#key"/><text y="4.6">Y</text></g>
+  <g transform="translate(218 35) rotate(-6.75)"><use href="#key"/><text y="4.6">U</text></g>
+  <g transform="translate(258 30) rotate(-6.75)"><use href="#key"/><text y="4.6">I</text></g>
+
+  <g transform="translate(53 70) rotate(6.75)"><use href="#key"/><text y="4.6">D</text></g>
+  <g transform="translate(94 75) rotate(6.75)"><use href="#key"/><text y="4.6">F</text></g>
+  <g transform="translate(137 80) rotate(3.2)"><use href="#key"/><text y="4.6">G</text></g>
+  <g transform="translate(183 80) rotate(-3.2)"><use href="#key"/><text y="4.6">H</text></g>
+  <g transform="translate(226 75) rotate(-6.75)"><use href="#key"/><text y="4.6">J</text></g>
+  <g transform="translate(267 70) rotate(-6.75)"><use href="#key"/><text y="4.6">K</text></g>
+
+  <g transform="translate(31 109) rotate(6.75)"><use href="#key"/><text y="4.6">X</text></g>
+  <g transform="translate(71 114) rotate(6.75)"><use href="#key"/><text y="4.6">C</text></g>
+  <g transform="translate(112 118) rotate(6.75)"><use href="#key"/><text y="4.6">V</text></g>
+  <g id="b" transform="translate(160 120.5)">
+    <rect x="-23.5" y="-17.5" width="47" height="35" rx="5"/>
+    <text y="4.6">B</text>
+  </g>
+  <g transform="translate(208 118) rotate(-6.75)"><use href="#key"/><text y="4.6">N</text></g>
+  <g transform="translate(249 114) rotate(-6.75)"><use href="#key"/><text y="4.6">M</text></g>
+  <g transform="translate(289 109) rotate(-6.75)"><use href="#key"/><text y="4.6">,</text></g>
+
+  <use href="#space" transform="translate(107 159) rotate(6.75)"/>
+  <use href="#space" transform="translate(213 159) rotate(-6.75)"/>
+</svg>
