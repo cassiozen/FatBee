@@ -50,6 +50,10 @@ A slightly wider B key bridges the two halves of FatBee, making room for the spl
 
 Want to change the layout? Open [keyboard-layout.json](keyboard-layout.json) in [Keyboard Layout Editor](https://www.keyboard-layout-editor.com/), then [rebuild the design](gen/README.md). The same layout drives both the PCB and the faceplate.
 
+## Name and images
+
+The "FatBee" name, logo and all images in this repo are free to use, including commercially. No permission or attribution needed.
+
 ## License
 
-[CERN Open Hardware Licence Version 2 – Weakly Reciprocal (CERN-OHL-W v2)](LICENSE).
+[CERN Open Hardware Licence Version 2 – Permissive (CERN-OHL-P v2)](LICENSE).
