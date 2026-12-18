@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.13"
 # dependencies = ["cadquery==2.6.1", "trimesh==5.2.4", "shapely>=2", "networkx", "lxml", "scipy", "rtree"]
 # ///
-"""Check the optional Adafruit 1578 assembly against the exported v42 tray.
+"""Check the optional Adafruit 1578 assembly against the exported tray.
 
 Run from the project root after build_tray.py. All shapes except the tray
 are clearance envelopes, not vendor models or parts to manufacture.
@@ -18,14 +18,14 @@ import routes
 
 # https://www.adafruit.com/product/1578 — long edge across the keyboard.
 SIZE = (36, 29, 4.75)
-CENTRE = (49.5, -1)
+CENTRE = tuple(tray.BATTERY["centre"])
 LEAD_LENGTH = 102
 WIRE_RADIUS = 1.5  # clearance envelope for the insulated pair, not one conductor
 
 
 def lead_path(z, connector):
     """Route out of the rear gap, loop on the floor, rise into side-entry J2."""
-    x = 66
+    x = CENTRE[0] + SIZE[0]/2 - WIRE_RADIUS  # leave at the pack's rear-right corner
     y = CENTRE[1] + SIZE[1]/2
     radius = 8
     turn_y = 30.5
@@ -72,6 +72,9 @@ def main():
     assert abs(path.startPoint().x - b["exit_x"]) + WIRE_RADIUS < b["exit_width"]/2
     for label, part in (("pack", cell), ("J2", header), ("plug", plug), ("lead", lead)):
         assert lower.intersect(part).Volume() < 1e-6, f"tray obstructs {label}"
+    # The exit runs beside the O stop and the loop passes around the 0 stop.
+    lead_gap = lower.distance(lead)
+    assert lead_gap >= 1, f"lead envelope to tray: {lead_gap:.3f} mm"
     # Screen against a continuous, conservative underside allowance. The
     # header itself mounts on the board and is excluded from this check.
     keepout = plate.skin(-15, layout.PLATE_TO_PCB + layout.PCB_T + b["underside_allowance"])
@@ -80,7 +83,8 @@ def main():
     gap = keepout.distance(cell)
     assert gap >= 3
     print(f"Adafruit 1578: margins X/Y {margins} mm, pack to underside allowance {gap:.2f} mm")
-    print(f"Lead route {path.Length():.1f} mm of {LEAD_LENGTH} mm; check actual free lead and slack")
+    print(f"Lead route {path.Length():.1f} mm of {LEAD_LENGTH} mm, {lead_gap:.2f} mm minimum tray gap; "
+          "check actual free lead and slack")
     model = cq.Assembly(name="FatBee battery fit - reference only")
     for label, part, colour in [
         ("Tray", lower, tray.CASE_BLACK),

@@ -5,10 +5,10 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
 | Faceplate 1.5 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
-| Tray 1.3 | [3MF](tray.3mf) | [STEP](tray.step) | 303 × 209.51 × 24.01 |
+| Tray 1.4 | [3MF](tray.3mf) | [STEP](tray.step) | 303 × 209.51 × 24.01 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
 
-Pair tray 1.3 with faceplate 1.5 and [PCB 1.10](../pcb/README.md). The stops follow this board's socket positions. Don't mix them with faceplate 1.4 or PCB 1.9. Tray 1.2 has the same mounting pattern but lacks the PCB stops. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Pair tray 1.4 with faceplate 1.5 and [PCB 1.10](../pcb/README.md). The stops follow this board's socket positions. Don't mix them with faceplate 1.4 or PCB 1.9. The mounting pattern is unchanged from tray 1.3, but the [battery bay](#battery) is narrower. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -40,13 +40,15 @@ The 3MF files contain full-scale meshes in assembly coordinates. They don't incl
 
 ## PCB support and switch changes
 
-The six screw bosses and five tall tips support the **faceplate**. The 34 shorter posts and the shoulders on the four pins and centre post limit **downward PCB flex**. The stops follow the [nominal curve of the PCB](../gen/README.md#pcb-bearing-angles) at each support, with a 0.25 mm gap plus allowance for recessed seats. Keep the faces clean. Don't sand them level or fill the gap with shims.
+The six screw bosses and five tall tips support the **faceplate**. The 38 shorter posts and the shoulders on the four pins and centre post limit **downward PCB flex**. The stops follow the [nominal curve of the PCB](../gen/README.md#pcb-bearing-angles) at each support, with a 0.25 mm gap plus allowance for recessed seats. Keep the faces clean. Don't sand them level or fill the gap with shims.
 
 Most short posts serve one or two sockets. Check fit and flex especially where three sockets share a post: `1`, `2` and `Q` on the left, and right bracket, backslash and Enter on the right.
 
 The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 1.10. Recheck this clearance before using a rerouted board.
 
-The stops don't restrain upward movement or directly support socket housings. The battery and lead path leave a wider span under `0`, `O`, `P`, `K` and `L`. **Remove the tray for switch changes** on this prototype. Disconnect USB and the battery, release both clips and pull along the switch axis. Replace one switch at a time, supporting the socket back by hand during insertion. Never use the cell as backing.
+Tray 1.4 adds stops beside `0`, `O`, `P` and `L` and moves the `J` stop toward `K`. **K is directly over the cell and has no local stop.** Never use the cell as backing.
+
+The stops don't restrain upward movement or directly support socket housings. **Remove the tray for switch changes** on this prototype. Disconnect USB and the battery, release both clips and pull along the switch axis. Replace one switch at a time, supporting the socket back by hand during insertion.
 
 ## Battery
 
@@ -54,13 +56,11 @@ The reference pack is the [Adafruit 1578](https://www.adafruit.com/product/1578)
 
 ![Battery location and lead path through the rear gap of the bay](../images/battery.png)
 
-The routing illustration shows tray 1.2. Tray 1.3 keeps the same bay and lead path clear between the new stops.
-
-1. With USB and the cell disconnected, place the pack flat in the bay, slightly left of centre. With the rear ports at the top, leave 3 mm on the left, 15 mm on the right and 2.5 mm front and rear. Use removable battery adhesive up to 0.5 mm thick. Don't clamp or compress the cell.
-2. Route the leads through the gap in the rear rail, between the support posts, into J2 from the right. Keep the loop low and away from solder joints and the charger. The model uses about 81 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
+1. With USB and the cell disconnected, centre the reference pack flat in the **40 × 34 mm** bay. With the rear ports at the top, leave 2 mm on each side and 2.5 mm front and rear. Use removable battery adhesive up to 0.5 mm thick. Don't clamp or compress the cell.
+2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Loop around the right of the `0` stop (SW12) and approach J2 from the right. Keep the leads low, clear of the posts, solder joints and charger. The model uses about 81 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
 3. **Check polarity with a meter before connecting.** J2 pin 1 (`+`, toward the rear) is battery positive; pin 2 is ground. Keyed JST-PH plugs are sold wired both ways. Don't connect a reversed or uncertain pack.
 
-For a substitute, stay within **50 × 30 × 5 mm** including protection and wrap. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.29 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
+For a substitute, stay within **36 × 30 × 5 mm** including protection and wrap. Wider packs that fit tray 1.3 may not fit this tray. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.29 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
 
 ## Assembly
 

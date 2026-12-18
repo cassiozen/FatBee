@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.3"                  # the through-post pattern still matches MOUNT_REV
+TRAY_REV = "1.4"                  # the through-post pattern still matches MOUNT_REV
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -30,9 +30,9 @@ LEDGE = 2.7
 LIP_GAP = 0.4
 WALL_OFFSET = 2.2                 # outside of tray from the plate edge, both sides
 PIN = 0.75                        # 1.5 diameter in the 2.2 clearance holes
-# A 5 mm pack preserves the 1.5 mm margin at the low, outboard end of the bay.
-BATTERY = dict(centre=[55.5, -1], inside=[54, 34], max_pack=[50, 30, 5], tape=0.5,
-               rail=1.4, height=2, exit_x=62, exit_width=16, underside_allowance=3.5)
+# Centre the narrower bay on the reference cell. Its lead exits to the right of O.
+BATTERY = dict(centre=[49.5, -1], inside=[40, 34], max_pack=[36, 30, 5], tape=0.5,
+               rail=1.4, height=2, exit_x=64, exit_width=9, underside_allowance=3.5)
 PCB_GAP = 0.25                    # axial travel before a stop bears, NOT a press fit
 PCB_DEPTH = layout.PLATE_TO_PCB + layout.PCB_T
 
@@ -54,11 +54,15 @@ SHARED_LANDS = {
 }
 SINGLE_LAND = (-5.5, -9.2)
 ALTERNATES = {
-    "6": (-4, 4.85), "7": (-0.5, -11.3), "J": (-6.2, -9.25),
+    "6": (-4, 4.85), "7": (-0.5, -11.3),
     "B": (-4, 3.5), "N": (-7.4, 3.2),
+    # 0 sits inside the wire loop, O beside its exit, P and L outboard of
+    # the rail. J moves along the bend toward K without overhanging the cell.
+    "0": (-6.624, 5.919), "O": (-3.365, 2.629), "P": (-4.267, -11.585),
+    "L": (9.614, -9.129), "J": (-3.777, -10.858),
 }
 PIN_KEYS = {"H2": "4", "H5": "9", "H9": "R", "H10": "U"}
-OVER_BATTERY = {"0", "O", "P", "K", "L"}  # includes the cable loop to J2
+OVER_BATTERY = {"K"}  # no local stop above the cell
 
 
 def seat_allowance(name):
@@ -176,7 +180,19 @@ def build(posts, stops):
     cavity = pocket.edges("<Z").fillet(ARCH["floor_radius"]).val().cut(soft_arc.inner_ramp(FLOOR))
     # Leave the columns in the pocket, so even those on the rising rear floor
     # cannot pierce or alter the thin outside skin.
-    cavity = cavity.cut(*(column(stop) for stop in stops.values()))
+    columns = [column(stop) for stop in stops.values()]
+    # Check the entire tilted columns, including flared feet, before fusion
+    # can hide a collision with the rail. Reserve the full bay up to the PCB.
+    rail = battery_rail()
+    x, y = BATTERY["centre"]
+    w, h = BATTERY["inside"]
+    bay = cq.Solid.makeBox(w, h, plate.RISE - FLOOR, (x-w/2, y-h/2, FLOOR))
+    group = cq.Compound.makeCompound(columns)
+    assert group.intersect(bay, rail).Volume() < 1e-6, "column enters battery bay"
+    gap = min(group.distance(bay), group.distance(rail))
+    assert gap >= 0.5, f"column to battery bay: {gap:.3f} mm"
+    print(f"PCB stops: {gap:.2f} mm minimum clearance to battery bay and rail")
+    cavity = cavity.cut(*columns)
     tray = soft_arc.blank(plate.HALF_WIDTH + WALL_OFFSET, BOTTOM).cut(cavity, seat)
     tray = tray.cut(*plate.rear_passages()).clean()
     # Reach reset and the four SWD pads without separating the plate and PCB.
@@ -192,7 +208,7 @@ def build(posts, stops):
     tips = cq.Compound.makeCompound(ends).intersect(plate.skin(plate.WEB, 15))
     assert len(tips.Solids()) == len(ends)
     mounts = [boss(frame) for _, frame in plate.screw_frames()]
-    tray = tray.fuse(*tips.Solids(), *mounts, battery_rail()).clean()
+    tray = tray.fuse(*tips.Solids(), *mounts, rail).clean()
     assert tray.isValid() and len(tray.Solids()) == 1
     return tray.Solids()[0]
 
@@ -261,7 +277,7 @@ def check_stops(mesh, stops):
     assert covered == routes.KEY.keys() - OVER_BATTERY
     for name in OVER_BATTERY:
         socket = routes.KEY[name].pt(-2.5, -4.85)
-        assert min(math.dist(socket, land) for land in lands) < 24, name
+        assert min(math.dist(socket, land) for land in lands) < 21, name
     xy, expected, seats = [], [], []
     for ref, stop in stops.items():
         u, y = stop["flat"]
