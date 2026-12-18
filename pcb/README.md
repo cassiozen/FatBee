@@ -20,7 +20,7 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.5**, tray **1.2**. No spacers for this prototype. |
+| Matching prints | Faceplate **1.5**, tray **1.3**. No socket spacers for this prototype. |
 
 PCB 1.10 moves seven bottom-row sockets for the two 2.25U spacebars and revised modifiers. Use the matching faceplate even if you already have a 1.4 print. The switch references and electrical matrix are unchanged.
 
@@ -32,6 +32,7 @@ Have the factory confirm it can handle this width at 0.6 mm, including temporary
 
 This is a **one-time static bend** of thin rigid FR-4, not a flex circuit. The two long slots flank the six central keys (6, T, Y, G, H and B). They stop 22 mm before the rear edge and turn outward above the spacebars. The short 7 mm slot below 6 is separate. All three have 1.10 mm channels and Ø2 mm circular ends, milled as part of the contours.
 
+Tray 1.3 adds [PCB stops](../3d_print/README.md#pcb-support-and-switch-changes) without changing the board or mounting holes. They limit downward movement but don't clamp the PCB or protect a socket from a bent switch pin. Check the formed fit before closing the case.
 
 ### Sockets and USB-C
 
