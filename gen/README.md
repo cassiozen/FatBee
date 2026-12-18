@@ -41,8 +41,10 @@ This is a generator for this 69-key design, not an arbitrary KLE converter. Chan
 2. `build_sch.py` generates the schematic. `build_pcb.py` reads its fields and net names, places the parts, routes the board and fills the pours.
 3. `checks.py` compares the board with the plate seats, mounting holes and intended nets, then runs KiCad ERC, DRC and schematic parity. The project disables the library-footprint mismatch check because the generator adjusts silkscreen. Other checks include paste, via and copper clearances.
 4. `build_fab.py` exports and checks the Gerber ZIP, BOM and component placement file. It also generates the schematic PDF, underside preview and flat board STEP.
-5. `build_tray.py` uses that STEP and the faceplate to check support bores, screws, port access and interference before exporting the assembly.
-6. `check_reliefs.py` reads the **actual Gerber ZIP** and checks the routed slots, circular ends, drills and continuous end bands with two cutter diameters. `battery_fit.py` checks a nominal cell, connector and lead envelope.
+5. `build_tray.py` uses that STEP and the faceplate to check support bores, screws, ports and socket envelopes. It probes the exported 3MF for the plate contacts and separate PCB stops. In `tray.json`, `pcb_rev` identifies the mounting pattern, `tray_rev` the print revision.
+6. `check_reliefs.py` checks the stops and screw necks against the KiCad back courtyards and the **actual Gerber ZIP**. It matches via centres to the plated drills and requires 1 mm from each support edge to the full via copper ring, even under solder mask. It checks the routed slots, circular ends, drills and continuous end bands with two cutter diameters. `battery_fit.py` checks a nominal cell, connector and lead envelope.
+
+If a switch or via moves, recheck `ALTERNATES`, `SHARED_LANDS` and `PIN_KEYS` in `build_tray.py`. Shared offsets are relative to the first key in each group. No socket's path to its assigned stop may cross a relief. The generator checks at least 12 mm between PCB stop centres and a socket-to-stop distance under 13 mm (24 mm around the battery and leads). These are layout limits, not a load test.
 
 The local seat and tray JSON, intermediate meshes, flat PCB STEP/DXF, assembly drawing and battery clearance model are build products, not separate designs. They are ignored by Git. The layout and assembly illustrations are static; refresh them separately if geometry changes. Timestamps and KiCad identifiers can differ between runs, so compare dimensions, netlists and manufacturing geometry rather than archive hashes alone.
 
@@ -53,3 +55,24 @@ uv run --python 3.11 gen/check_stabilizers.py /path/to/stabilizer_2u.step
 ```
 
 The community model is not bundled. These are nominal clearance checks, not measurements of actual switch fit, solder strain or reliability.
+
+## PCB bearing angles
+
+Use the stop's own **flat PCB X** after rotating the key-local offset, not the switch centre or world X. The 0.6 mm board's neutral radius is 201.113 mm. The first 10 mm on either side of the ridge are flat. Beyond that, divide the remaining developed distance by the neutral radius to get the tilt in radians, capped at the wing angle (5.610°). Left is negative, right positive.
+
+| Bearing on tray 1.3 | Flat X (mm) | Normal tilt at centre |
+|---|---:|---:|
+| Left spacebar | −28.522 | −5.277° |
+| F / V | −26.763 | −4.776° |
+| 5 | −25.205 | −4.332° |
+| H9 shoulder | −23.532 | −3.855° |
+| T / G | −13.431 | −0.977° |
+| N | 13.231 | 0.921° |
+| Right spacebar | 17.599 | 2.165° |
+| 7 | 19.494 | 2.705° |
+| H10 shoulder | 20.802 | 3.077° |
+| J | 23.505 | 3.848° |
+
+These ten faces follow the offset curve across their width. The outer edge of the left spacebar stop reaches the straight wing. The four locating pins above their shoulders remain vertical. `PCB_GAP` is 0.25 mm along the normal, plus clearance for the deepest assigned seat. The flatter spacebar planes need an additional `R × (1 − cos(Δangle))` (about 0.023 mm) beyond their recess, where `R` is the plate radius.
+
+The bend across a 3.7 mm stop is only about 0.009 mm deep. The generator refines these surfaces before exporting and checks the 3MF against the section to within 0.001 mm. That is a file check, not a printing tolerance or a prediction of how the slotted board will bend. Don't increase stop height to force the board into shape.

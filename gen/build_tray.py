@@ -9,17 +9,20 @@ import math
 import cadquery as cq
 import numpy as np
 import trimesh
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
 
 import board as geo
 import build_plate as plate
 import design
 import layout
+import progressive
 import routes
 import soft_arc
 from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
+TRAY_REV = "1.3"                  # the through-post pattern still matches MOUNT_REV
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -30,17 +33,105 @@ PIN = 0.75                        # 1.5 diameter in the 2.2 clearance holes
 # A 5 mm pack preserves the 1.5 mm margin at the low, outboard end of the bay.
 BATTERY = dict(centre=[55.5, -1], inside=[54, 34], max_pack=[50, 30, 5], tape=0.5,
                rail=1.4, height=2, exit_x=62, exit_width=16, underside_allowance=3.5)
+PCB_GAP = 0.25                    # axial travel before a stop bears, NOT a press fit
+PCB_DEPTH = layout.PLATE_TO_PCB + layout.PCB_T
+
+# Local X, Y relative to the first switch in each group (Key.pt). Stagger
+# the shared lands between rows, staying on one side of each routed relief.
+SHARED_LANDS = {
+    ("GRV", "TAB"): (-0.1, -13.55), ("1", "2", "Q"): (5.55, -11.15),
+    ("3", "E"): (1.4, -13.75), ("8", "I"): (-5.35, -12.85),
+    ("MINS", "LBRC"): (-0.3, -13.6), ("EQL", "BSPC"): (8.8, -4.7),
+    ("FN", "VOL"): (-2.15, -13.85), ("W", "S"): (-2, -13.55),
+    ("T", "G"): (-1, -14.4), ("Y", "H"): (-1.9, -13.8),
+    ("RBRC", "BSLS", "ENT"): (5.6, -11.2), ("CAPS", "A"): (8.85, -4.6),
+    ("D", "C"): (3.15, -13.5), ("F", "V"): (3.4, -13.3),
+    ("SCLN", "QUOT"): (6.6, 3.45), ("BRT", "MOD"): (-1.05, -13.8),
+    ("LSFT", "LCTL"): (-5.6, -13.6), ("Z", "LALT"): (-8.15, -13.2),
+    ("X", "LCODE"): (-1.1, -13.65), ("M", "RCODE"): (1.2, -15.4),
+    ("COMM", "DOT"): (6.25, -10.6), ("SLSH", "LEFT"): (-4.2, -13.9),
+    ("UP", "DOWN"): (-4.3, -13.8), ("RSFT", "RGHT"): (4.3, -14.6),
+}
+SINGLE_LAND = (-5.5, -9.2)
+ALTERNATES = {
+    "6": (-4, 4.85), "7": (-0.5, -11.3), "J": (-6.2, -9.25),
+    "B": (-4, 3.5), "N": (-7.4, 3.2),
+}
+PIN_KEYS = {"H2": "4", "H5": "9", "H9": "R", "H10": "U"}
+OVER_BATTERY = {"0", "O", "P", "K", "L"}  # includes the cable loop to J2
 
 
-def supports():
+def seat_allowance(name):
+    """Depth of an offset profile that clears this seat's tangent plane."""
+    key = routes.KEY[name]
+    _, _, tilt, recess = progressive.seat(key.u, name in ("LSPC", "RSPC"))
+    # Only the two spacebars have a flatter seat than the arc at the key.
+    # Along the seat normal the arc peaks at tilt, not at the key centre.
+    # The extra projection is the sagitta between those two radii.
+    bend = progressive.surface(key.u)[2]
+    return recess + progressive.RADIUS * (1 - math.cos(bend - tilt))
+
+
+def bearing(flat, names, radius, foot):
+    """The developed coordinate belongs to the PCB neutral layer, not the plate."""
+    u, y = flat
+    _, _, angle = progressive.surface(u, layout.NEUTRAL)
+    # Recesses change clearance, never the angle or the developed length.
+    # The unassigned centre shoulder surrounds the window between spacebars.
+    allowance = max((seat_allowance(name) for name in names), default=progressive.SPACE_RECESS)
+    depth = PCB_DEPTH + PCB_GAP + allowance
+    return dict(keys=names, flat=flat, centre=board_point(u, y, depth), depth=depth,
+                normal=(math.sin(angle), 0, math.cos(angle)), radius=radius, foot=foot)
+
+
+def pcb_stops():
+    """Independent, one-sided bearing faces. No socket or solder as a height datum."""
+    stops = {}
+    assigned = {name for group in SHARED_LANDS for name in group} | set(PIN_KEYS.values()) | OVER_BATTERY
+    singles = {(k.name,): ALTERNATES.get(k.name, SINGLE_LAND) for k in design.KEYS if k.name not in assigned}
+    for names, (dx, dy) in (SHARED_LANDS | singles).items():
+        k = routes.KEY[names[0]]
+        stops[f"SW{k.ref}"] = bearing(k.pt(dx, dy), names, 1.85, 2.8)
+
+    # The existing vertical pins continue through the centres of these
+    # shoulders to the plate. Leave the screw necks narrow beside the sockets.
+    for ref, flat in geo.PIN_HOLES.items():
+        # H9 has only a 1.01 mm web to the seam.
+        radius, foot = (1.65, 3.1) if ref == "H9" else (1.8, 3.8)
+        stops[ref] = bearing(flat, (PIN_KEYS[ref],), radius, foot)
+    stops["centre"] = bearing(geo.CENTRE_POST, (), 5.6, 6.6)
+    return stops
+
+
+def column(stop):
+    """Straight neck through the component zone, flaring only below it."""
+    tip, up = cq.Vector(*stop["centre"]), cq.Vector(*stop["normal"])
+    r = stop["radius"]
+    neck = BATTERY["underside_allowance"] + 0.5
+    length = (tip.z - FLOOR + 1) / up.z
+    assert length > neck
+    # A tangent disk would stand proud at its edges. Where any part of the
+    # disk reaches the bend, trim an oversize neck to the exact offset
+    # profile. This also handles a face straddling the arc/wing junction.
+    depth = stop["depth"]
+    end_x, _ = progressive.arc(progressive.ANGLE, depth)
+    curved = progressive.FLAT - r < abs(tip.x) < end_x + r
+    stem = cq.Solid.makeCylinder(r, neck + (0.1 if curved else 0), tip - neck*up, up)
+    if curved:
+        stem = stem.cut(plate.skin(0, depth))
+    root = cq.Solid.makeCone(stop["foot"], r, length - neck, tip - length*up, up)
+    return root.fuse(stem)
+
+
+def supports(stops):
     posts = []
     for ref, (x, y) in geo.PIN_HOLES.items():
         # Aim through the middle of the PCB thickness. Clip the tip to the actual rib.
         centre = board_point(x, y, layout.PLATE_TO_PCB + layout.PCB_T/2)
         posts.append(dict(ref=ref, flat=[x, y], x=centre[0], y=y, radius=PIN,
-                          shoulder=centre[2] - 1.6))
+                          shoulder=stops[ref]["centre"][2]))
     x, y = geo.CENTRE_POST
-    posts.append(dict(ref="centre", x=x, y=y, radius=3.0, shoulder=plate.RISE - 5))
+    posts.append(dict(ref="centre", x=x, y=y, radius=3.0, shoulder=stops["centre"]["centre"][2]))
     for ref, frame in plate.screw_frames():
         tip = frame.origin - plate.WEB * frame.zDir
         posts.append(dict(ref=ref, flat=geo.BOSS_HOLES[ref], x=tip.x, y=tip.y,
@@ -54,9 +145,10 @@ def boss(frame):
     screw = plate.SCREW
     neck = screw["boss"]/2
     bottom = (frame.origin.z - FLOOR + 1) / frame.zDir.z
-    flare = 5.0  # below the PCB underside at 3.45
+    # Keep the full socket depth clear, especially at H8 beside right Shift.
+    flare = PCB_DEPTH + BATTERY["underside_allowance"] + 0.5
     end = plate.WEB + screw["pilot_depth"]
-    assert bottom > end + 1.5 and end > screw["length"] + 0.5
+    assert bottom > end + 1.5 and end > screw["length"] + 0.5 and flare < end
     stem = cq.Solid.makeCylinder(neck, flare - plate.WEB, (0, 0, -flare))
     root = cq.Solid.makeCone(3.6, neck, bottom - flare, (0, 0, -bottom))
     pilot = cq.Solid.makeCylinder(screw["pilot"]/2, screw["pilot_depth"] + 1, (0, 0, -end))
@@ -77,36 +169,37 @@ def battery_rail():
     return cq.Workplane(obj=rim).edges("|Z").fillet(0.5).edges(">Z").fillet(0.35).val()
 
 
-def build(posts):
+def build(posts, stops):
     # Vertical lip locates the plate; the curved ledge carries its flange.
     seat = plate.skin(-25, plate.RIM).intersect(plate.perimeter(-LIP_GAP))
     pocket = cq.Workplane(obj=plate.perimeter(LEDGE, FLOOR))
     cavity = pocket.edges("<Z").fillet(ARCH["floor_radius"]).val().cut(soft_arc.inner_ramp(FLOOR))
+    # Leave the columns in the pocket, so even those on the rising rear floor
+    # cannot pierce or alter the thin outside skin.
+    cavity = cavity.cut(*(column(stop) for stop in stops.values()))
     tray = soft_arc.blank(plate.HALF_WIDTH + WALL_OFFSET, BOTTOM).cut(cavity, seat)
     tray = tray.cut(*plate.rear_passages()).clean()
     # Reach reset and the four SWD pads without separating the plate and PCB.
     for ref, diameter in (("SW70", 5), ("J3", 10)):
         x, y, _ = board_point(*routes.SERVICE[ref], layout.PLATE_TO_PCB + layout.PCB_T)
         tray = tray.cut(cq.Solid.makeCylinder(diameter/2, 4, (x, y, BOTTOM - 0.5)))
-    roots, ends = [], []
+    ends = []
     for p in posts:
         if p["ref"] in geo.BOSS_HOLES:
             continue
         x, y, z = p["x"], p["y"], p["shoulder"]
-        foot, neck = (5, 3) if p["ref"] == "centre" else (3.8, 1.8)
-        roots.append(cq.Solid.makeCone(foot, neck, z - FLOOR, (x, y, FLOOR)))
-        ends.append(cq.Solid.makeCylinder(p["radius"], 5, (x, y, z)))
+        ends.append(cq.Solid.makeCylinder(p["radius"], 5, (x, y, z - 0.5)))
     tips = cq.Compound.makeCompound(ends).intersect(plate.skin(plate.WEB, 15))
     assert len(tips.Solids()) == len(ends)
     mounts = [boss(frame) for _, frame in plate.screw_frames()]
-    tray = tray.fuse(*roots, *tips.Solids(), *mounts, battery_rail()).clean()
+    tray = tray.fuse(*tips.Solids(), *mounts, battery_rail()).clean()
     assert tray.isValid() and len(tray.Solids()) == 1
     return tray.Solids()[0]
 
 
 def check_contacts(tray, posts):
     """Probe centre and perimeter of each tip against both meshes in assembly coordinates."""
-    upper = trimesh.load_mesh(OUT / (plate.NAME + ".stl"))
+    upper = trimesh.load_mesh(OUT / (plate.NAME + ".3mf"))
     for mesh, half in ((upper, plate.HALF_WIDTH), (tray, plate.HALF_WIDTH + WALL_OFFSET)):
         assert np.allclose(mesh.bounds[:, 0], [-half, half], atol=0.005, rtol=0), mesh.bounds
     xy, indices = [], {}
@@ -143,6 +236,69 @@ def heights(mesh, xy, from_below=False):
     z, direction = (-20, 1) if from_below else (25, -1)
     origins = np.column_stack((xy, np.full(len(xy), z)))
     return first_hits(mesh, origins, (0, 0, direction))[:, 2]
+
+
+def mesh_bearings(tray):
+    """Resolve the ~0.009 mm sag across a stop before meshing the larger case."""
+    for face in tray.Faces():
+        if face.geomType() == "CYLINDER" and face.normalAt().z > 0.99:
+            BRepMesh_IncrementalMesh(face.wrapped, 0.001, False, 0.14, True)
+
+
+def check_stops(mesh, stops):
+    """Probe the printed faces against the board profile, not a fitted plane."""
+    assert 0.2 <= PCB_GAP <= 0.35
+    # Check every socket against its assigned land, not just the nearest pin.
+    lands = [stop["flat"] for stop in stops.values()]
+    assert all(math.dist(a, b) >= 12 for i, a in enumerate(lands) for b in lands[:i])
+    covered = set()
+    for stop in stops.values():
+        for name in stop["keys"]:
+            assert name not in covered
+            covered.add(name)
+            reach = math.dist(routes.KEY[name].pt(-2.5, -4.85), stop["flat"])
+            assert reach < 13, (name, reach)
+    assert covered == routes.KEY.keys() - OVER_BATTERY
+    for name in OVER_BATTERY:
+        socket = routes.KEY[name].pt(-2.5, -4.85)
+        assert min(math.dist(socket, land) for land in lands) < 24, name
+    xy, expected, seats = [], [], []
+    for ref, stop in stops.items():
+        u, y = stop["flat"]
+        depth = stop["depth"]
+        assert depth >= PCB_DEPTH + PCB_GAP
+        # Check the column axis independently of the key's orientation.
+        a = progressive.surface(u, layout.NEUTRAL)[2]
+        c = math.cos(a)
+        assert math.dist(stop["normal"], (math.sin(a), 0, c)) < 1e-9, ref
+        x, _, z = board_point(u, y, depth)
+        assert math.dist(stop["centre"], (x, y, z)) < 1e-8, ref
+        start = len(xy)
+        r = stop["radius"] - 0.05
+        if ref in geo.PIN_HOLES:
+            assert r > geo.PIN_BORE/2 + 0.3
+        elif ref == "centre":
+            assert r > geo.CENTRE_WINDOW/2 + 1
+        else:
+            xy.extend((x + c*dx, y) for dx in np.linspace(-r, r, 17))
+        xy.extend((x + c*r*math.cos(t), y + r*math.sin(t)) for t in np.arange(32)*math.pi/16)
+        for px, _ in xy[start:]:
+            # Invert each world X on the offset surface: a rim can be on
+            # the straight wing even when the centre is still in the arc.
+            run = progressive.unroll_x(px, depth)
+            expected.append(progressive.surface(run, depth)[1])
+        for name in stop["keys"]:
+            k = routes.KEY[name]
+            frame = plate.frame(k.u, k.v, k.rot, name in ("LSPC", "RSPC"))
+            seats.append((name, slice(start, len(xy)), frame))
+    measured = heights(mesh, xy)
+    error = np.max(np.abs(measured - expected))
+    assert error < 0.001, f"PCB bearing profile error {error:.6f} mm"
+    points = np.column_stack((xy, measured))
+    for name, span, frame in seats:
+        gap = (np.array(frame.origin.toTuple()) - points[span]) @ np.array(frame.zDir.toTuple()) - PCB_DEPTH
+        assert gap.min() >= PCB_GAP - 0.001, (name, gap.min())
+    print(f"{len(stops)} PCB stops, {PCB_GAP} mm nominal gap: {len(xy)} samples, max error {error:.6f} mm")
 
 
 def check_palm_outline(mesh):
@@ -207,7 +363,8 @@ def check_palm(mesh):
 def check_arch(mesh):
     """Check the rear-only arch and clearances above its ramp."""
     xs = (0.2, 10, 20, 30, 45, 70, 95, 130)
-    ys = (-100, -55, -32, -13, 11, 33, 41, 50, 55, 57)
+    # Probe the floor between stops, not the elevated lands at G, J and W.
+    ys = (-100, -55, -32, -17, 15, 33, 41, 50, 55, 57)
     xy = np.array([(side*x, y) for side in (-1, 1) for y in ys for x in xs])
     underside = heights(mesh, xy, True)
     left, right = (underside - BOTTOM).reshape(2, len(ys), len(xs))
@@ -362,14 +519,23 @@ def check_hardware(tray, upper):
         assert upper.intersect(shaft.fuse(cone).moved(frame.location)).Volume() < 1e-6, ref
     print("Six screw heads, shafts and blind pilots verified")
 
-    # H3 sits under the left Shift overhang. The Ø4.1 PCB hole checks the
-    # neck, but the boss flares out below it, beside the hot-swap socket.
-    # Bound SW_Choc_V1_Hotswap's entire back courtyard in the key frame.
+    # Extrude the stepped SW_Choc_V1_Hotswap back courtyard on each actual
+    # seat, including the bends. The 0.5 margin covers the lateral sweep
+    # of a 3.5 mm deep socket when lowering the assembly vertically.
+    depth = BATTERY["underside_allowance"]
+    outline = [(-9.85, -1.35), (-2.3, -1.35), (-2.3, -3.55), (4.85, -3.55),
+               (4.85, -8.35), (-2.6, -8.35), (-2.6, -6.15), (-9.85, -6.15)]
+    envelope = (cq.Workplane("XY", origin=(0, 0, -PCB_DEPTH-depth)).polyline(outline).close()
+                .offset2D(0.5, kind="intersection").extrude(depth).val())
+    sockets = [envelope.moved(plate.frame(k.u, k.v, k.rot, k.name in ("LSPC", "RSPC")).location)
+               for k in design.KEYS]
+    assert tray.intersect(cq.Compound.makeCompound(sockets)).Volume() < 1e-6, "socket interference"
+    print(f"{len(sockets)} socket envelopes clear with 0.5 mm lateral allowance")
+
+    # Retain the larger rectangular guard under the left Shift overhang.
     key = geo.LEFT_SHIFT
     shift = plate.frame(key.u, key.v, key.rot, False)
-    depth = BATTERY["underside_allowance"]
-    underside = layout.PLATE_TO_PCB + layout.PCB_T
-    socket = cq.Solid.makeBox(14.7, 7.0, depth, (-9.85, -8.35, -underside-depth))
+    socket = cq.Solid.makeBox(14.7, 7.0, depth, (-9.85, -8.35, -PCB_DEPTH-depth))
     gap = tray.distance(socket.moved(shift.location))
     assert gap > 0.4, f"H3 to left Shift socket: {gap:.3f} mm"
     print(f"H3: {gap:.2f} mm to left Shift socket envelope")
@@ -392,11 +558,13 @@ def check_hardware(tray, upper):
 
 
 def main():
-    posts = supports()
-    tray = build(posts)
+    stops = pcb_stops()
+    posts = supports(stops)
+    tray = build(posts, stops)
     path = OUT / "tray"
     black = cq.Color(*CASE_BLACK)
     cq.Assembly(tray, name="Tray", color=black).export(str(path.with_suffix(".step")))
+    mesh_bearings(tray)
     # Resolve the steep corners at the 0.1 mm lip probes on both wings.
     tray.exportStl(str(path.with_suffix(".stl")), tolerance=0.015, angularTolerance=0.14, relative=False)
     mesh = trimesh.load_mesh(path.with_suffix(".stl"))
@@ -409,7 +577,9 @@ def main():
     check_bores(posts)
     mesh.units = "mm"
     mesh.export(path.with_suffix(".3mf"))
-    assert trimesh.load_mesh(path.with_suffix(".3mf")).is_volume
+    printed = trimesh.load_mesh(path.with_suffix(".3mf"))
+    assert printed.is_volume
+    check_stops(printed, stops)
     print("Tray envelope:", mesh.extents.round(3))
     lower = cq.importers.importStep(str(path.with_suffix(".step"))).val()
     upper = cq.importers.importStep(str(OUT / (plate.NAME + ".step"))).val()
@@ -426,6 +596,7 @@ def main():
     path.with_suffix(".json").write_text(json.dumps(dict(units="mm", layout=layout.SOURCE.name, pcb_rev=design.MOUNT_REV,
         splay_deg=layout.SPLAY, floor=FLOOR, bottom=BOTTOM,
         case="B2 Soft V", ledge=LEDGE, lip_gap=LIP_GAP, palm_rest=PALM, arch=ARCH,
+        tray_rev=TRAY_REV, pcb_gap=PCB_GAP, pcb_stops=stops,
         supports=posts, screw=plate.SCREW, battery=BATTERY,
         rear_ports=dict(J1=plate.USB, SW71=plate.POWER_SLOT)), indent=2) + "\n")
     print("Tray and plate: no solid interference")

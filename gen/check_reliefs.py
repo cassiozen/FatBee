@@ -12,9 +12,11 @@ import math
 import re
 import zipfile
 
-from shapely import LineString, Point, Polygon, box, get_parts, union_all
+from shapely import LineString, Point, Polygon, box, get_parts, line_merge, union_all
+from shapely.affinity import rotate, translate
 
 import layout
+import sexpr
 
 
 def profile(text):
@@ -146,6 +148,86 @@ def check_mounts(stock, post, bare, pins):
     print("  bore wall to routed edge (mm):", " ".join(f"{k} {v:.3f}" for k, v in webs.items()))
 
 
+def back_courtyards(board):
+    """Use placed B.CrtYd outlines, including the step in each socket, not its bounding box."""
+    for fp in sexpr.find(board, "footprint"):
+        if sexpr.first(fp, "layer")[1] != "B.Cu":
+            continue  # the mechanical pass-through holes are checked against the drills
+        at = sexpr.first(fp, "at")
+        x, y = map(float, at[1:3])
+        angle = float(at[3]) if len(at) > 3 else 0
+
+        def xy(node):
+            return float(node[1]), -float(node[2])
+
+        lines, areas = [], []
+        for item in fp:
+            if not isinstance(item, list) or sexpr.first(item, "layer") != ["layer", "B.CrtYd"]:
+                continue
+            if item[0] == "fp_poly":
+                areas.append(Polygon([xy(p) for p in sexpr.find(sexpr.first(item, "pts"), "xy")]))
+            else:
+                a, b = xy(sexpr.first(item, "start")), xy(sexpr.first(item, "end"))
+                if item[0] == "fp_rect":
+                    areas.append(box(*a, *b))
+                else:
+                    assert item[0] == "fp_line", item[0]
+                    lines.append(LineString([a, b]))
+        if lines:
+            ring = line_merge(union_all(lines))
+            assert ring.is_ring, fp[1]
+            areas.append(Polygon(ring))
+        assert areas, fp[1]
+        yield translate(rotate(union_all(areas), angle, origin=(0, 0)), x - 180, 100 - y)
+
+
+def via_rings(board, plated):
+    """The drill file gives the bore, not the outer diameter under the mask."""
+    drills = union_all([h.centroid for h in plated if abs(h.bounds[2] - h.bounds[0] - 0.30) < 0.001])
+    rings = []
+    for via in sexpr.find(board, "via"):
+        x, y = map(float, sexpr.first(via, "at")[1:3])
+        centre = Point(x - 180, 100 - y)
+        assert centre.distance(drills) < 0.001, ("via missing from drill file", centre)
+        rings.append((centre, float(sexpr.first(via, "size")[1])/2))
+    assert len(rings) == len(drills.geoms) > 0, "via count differs from plated drill file"
+    return rings
+
+
+def check_landings(stock, window, bare, plated, stops, pins):
+    """Screen the whole footprint of every stop, shoulder and screw neck."""
+    board = sexpr.parse((layout.ROOT / "pcb" / "fatbee.kicad_pcb").read_text())
+    parts = union_all(list(back_courtyards(board)))
+    rings = via_rings(board, plated)
+    holes = bare + plated
+    sockets = {k.name: k.pt(-2.5, -4.85) for k in layout.load_keys()}
+    margins, via_margins = [], []
+    bosses = {ref: pin for ref, pin in pins.items() if ref not in stops}
+    for ref, stop in (stops | bosses).items():
+        p = Point(stop["flat"])
+        r = stop["radius"]
+        core = stock.union(window) if ref == "centre" else stock
+        assert core.contains(p) and core.boundary.distance(p) > r + 0.4, (ref, "outline or slot")
+        for name in stop.get("keys", ()):
+            assert stock.contains(LineString([p, sockets[name]])), (ref, name, "across relief")
+        # Check the full copper ring even on a tented via. Subtract the
+        # radii analytically rather than approximating the edges by polygons.
+        via_gap, nearest = min((p.distance(c) - radius - r, c.coords[0]) for c, radius in rings)
+        assert via_gap >= 1.0, (ref, "via copper", nearest, via_gap)
+        via_margins.append(via_gap)
+        for hole in holes:
+            if ref in pins and hole.centroid.distance(p) < 0.001:
+                continue
+            assert p.distance(hole) > r + 0.4, (ref, "drill")
+        # Allow for the lateral sweep of a 3.5 mm component on the tilted
+        # board during vertical assembly, as well as positioning error.
+        gap = p.distance(parts) - r
+        assert gap > 0.65, (ref, "component courtyard", gap)
+        margins.append(gap)
+    print(f"{len(stops)} PCB lands + {len(bosses)} bosses clear of drills and slots; "
+          f"minimum gaps: courtyards {min(margins):.2f} mm, {len(rings)} via rings {min(via_margins):.3f} mm")
+
+
 def check_component_drills(stock, plated, bare):
     """Verify finished socket and USB cuts from Excellon, not the KiCad pad definitions."""
     def dimensions(hole):
@@ -185,7 +267,7 @@ def main():
     assert plate["layout"] == tray["layout"] == layout.SOURCE.name
     with zipfile.ZipFile(layout.FAB_DIR / "gerbers.zip") as gerbers:
         stock = profile(gerbers.read("fatbee-Edge_Cuts.gm1").decode())
-        check_slots(stock)
+        window = check_slots(stock)
         plated = list(drills(gerbers.read("fatbee-PTH.drl").decode()))
         bare = list(drills(gerbers.read("fatbee-NPTH.drl").decode()))
     # Each switch has two contact barrels, a centre hole and two locating
@@ -193,6 +275,7 @@ def main():
     keys = len(layout.load_keys())
     assert len(plated) >= 2*keys and len(bare) == 3*keys + 14, "unexpected drill set"
     check_component_drills(stock, plated, bare)
+    check_landings(stock, window, bare, plated, tray["pcb_stops"], pins)
     holes = plated + bare
     assert all(stock.contains(h) for h in holes), "drill intersects a relief"
     drilled = union_all(holes)
