@@ -22,7 +22,6 @@ HW = os.path.join(os.path.dirname(HERE), "pcb")
 KICAD_FP = os.path.join(kicad.share(), "footprints")
 OX, OY = 180.0, 100.0     # design origin on the A3 sheet
 mm = pcbnew.FromMM
-TITLE = f"FatBee {design.REV}"
 RULE_EDGE, RULE_HOLE = 0.3, 0.2     # copper to board edge / to a hole wall
 
 
@@ -290,6 +289,58 @@ def place_all(b):
         b.register(fp)
 
 
+def nameplate(b, layer):
+    """Place the nameplate left of USB-C when viewing either face with the port at the top."""
+    back = layer == pcbnew.B_SilkS
+    side = -1 if back else 1
+    # Use the divider midpoint as the origin and follow the rear bus toward USB.
+    angle = -math.degrees(math.atan2(geo.SHIFT_Y, geo.PORT - geo.BUS_START))
+
+    def point(x, v):
+        dx, dv = layout.rot((x, v), angle)
+        return side * (-19 + dx), 45.9 + dv
+
+    def label(text, x, v, size):
+        return b.text(text, point(x, v), layer, size, side * angle, mirror=back)
+
+    def polygon(x, v, points, width=0, filled=True):
+        shape = pcbnew.PCB_SHAPE(b.brd)
+        shape.SetLayer(layer)
+        shape.SetShape(pcbnew.SHAPE_T_POLY)
+        shape.SetPolyPoints([P(point(x+dx, v+dy)) for dx, dy in points])
+        shape.SetWidth(mm(width))
+        shape.SetFilled(filled)
+        b.brd.Add(shape)
+
+    # Simplified one-colour version of images/logo.png. Draw half of each
+    # symmetric contour in mm, leaving the board colour between the stripes.
+    def symmetric(half):
+        return half + [(-x, y) for x, y in reversed(half)]
+
+    bee = (-6.5, 4.2)
+    for half in (
+        [(0.93, 2.02), (0.74, 2.31), (0.52, 2.46), (0.78, 2.82), (1.38, 3.02),
+         (1.45, 3.17), (1.36, 3.27), (1.05, 3.25), (0.67, 3.04), (0.33, 2.53), (0.13, 2.58)],
+        [(1.42, -1.82), (1.2, -2.01), (0.77, -2.15), (0.29, -2.2)],
+        [(0.88, -2.59), (0.15, -3.15)],
+    ):
+        polygon(*bee, symmetric(half), 0.16)
+    for wing in (
+        [(1.92, 1.22), (3.78, 1.91), (4.13, 1.94), (4.4, 1.81), (4.5, 1.55),
+         (4.44, 1.22), (4.2, 0.78), (3.86, 0.54), (2.3, 0.14)],
+        [(2.46, -0.34), (3.63, -0.02), (3.76, -0.12), (3.42, -0.74), (3.15, -0.96), (2.58, -1.1)],
+    ):
+        for sign in (-1, 1):
+            polygon(*bee, [(sign*x, y) for x, y in wing], 0.16)
+    polygon(*bee, symmetric([(1.04, 1.48), (1.32, 1.41), (1.5, 1.18), (2.15, -0.78),
+                             (2.13, -1.06), (1.98, -1.24), (1.72, -1.32)]), 0.28, filled=False)
+    label("B", *bee, 1.65).SetTextThickness(mm(0.3))
+    label("FATBEE", 5.05, 4.2, 2.15).SetTextThickness(mm(0.42))
+
+    polygon(0, 0, symmetric([(11, 0.1), (11, -0.1)]))
+    label(f"MODEL 02 · REV {design.REV}", 0, -2.1, 1.18)
+
+
 def decorate(b):
     """Silkscreen: key legends on top, connector / switch markings on the back."""
     for ref, fp in b.fps.items():
@@ -315,14 +366,14 @@ def decorate(b):
         b.text(label, (jx + x, jv + v), pcbnew.F_SilkS, 1.0)
     sx, sv = routes.SERVICE["SW70"]
     bx, bv = routes.BATTERY
-    title = (39.0, 50.0)
     back = (("RST", (sx, sv - 2.4), 1.0),
             ("ON", (routes.POWER_X - 5.4, routes.POWER[1] - 0.35), 1.0),
             ("OFF", (routes.POWER_X + 5.6, routes.POWER[1] + 0.35), 1.0),
-            ("+", (bx - 5.55, bv + 1.1), 1.3), (TITLE, (39, 44.1), 1.15))
+            ("+", (bx - 5.55, bv + 1.1), 1.3))
     for label, pos, size in back:
         b.text(label, pos, pcbnew.B_SilkS, size, mirror=True)
-    b.text(TITLE, title, pcbnew.F_SilkS, 1.5)
+    for layer in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+        nameplate(b, layer)
 
 
 def under_part(b):

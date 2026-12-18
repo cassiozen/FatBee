@@ -157,6 +157,8 @@ def mechanical():
     images.mkdir(exist_ok=True)
     run("pcb", "render", "-o", str(images / "pcb-bottom.png"), "--side", "bottom", "--width", "2400",
         "--height", "1100", "--zoom", "1.85", "--background", "opaque", PCB)
+    run("pcb", "render", "-o", str(images / "pcb-nameplate.png"), "--side", "bottom", "--width", "1600",
+        "--height", "452", "--zoom", "13.15", "--pivot", "0,4.35,0", "--background", "opaque", PCB)
 
 
 def main():

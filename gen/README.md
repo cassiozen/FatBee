@@ -28,6 +28,7 @@ Unless `KICAD_CONFIG_HOME` is set, the build uses temporary library tables from 
 | [progressive.py](progressive.py) | Shared curved section, seat recesses and projection onto the PCB neutral layer. |
 | [design.py](design.py) | Revision identifiers, pin assignments, netlist, BOM and part numbers. |
 | [board.py](board.py) | PCB boundary, internal slots, stabilizer openings and mounting datums. |
+| [build_pcb.py](build_pcb.py) | KiCad board generation and silkscreen. `nameplate()` draws the bee, model number and current PCB revision to the left of USB-C on each face. |
 | [routes.py](routes.py), [router.py](router.py) | Component placement, hand-routed paths, grid routing and copper exclusions. |
 | [build_plate.py](build_plate.py), [build_tray.py](build_tray.py), [soft_arc.py](soft_arc.py) | Switch seats, case, palm rest, support geometry and rear openings. |
 
@@ -40,7 +41,7 @@ This is a generator for this 69-key design, not an arbitrary KLE converter. Chan
 1. `build_plate.py` exports the faceplate and spacebar sample, reopens the STEP and meshes, and probes the seats and countersinks.
 2. `build_sch.py` generates the schematic. `build_pcb.py` reads its fields and net names, places the parts, routes the board and fills the pours.
 3. `checks.py` compares the board with the plate seats, mounting holes and intended nets, then runs KiCad ERC, DRC and schematic parity. The project disables the library-footprint mismatch check because the generator adjusts silkscreen. Other checks include paste, via and copper clearances.
-4. `build_fab.py` exports and checks the Gerber ZIP, BOM and component placement file. It also generates the schematic PDF, underside preview and flat board STEP.
+4. `build_fab.py` exports and checks the Gerber ZIP, BOM and component placement file. It also generates the schematic PDF, underside preview, [nameplate detail](../images/pcb-nameplate.png) and flat board STEP.
 5. `build_tray.py` uses that STEP and the faceplate to check support bores, screws, ports and socket envelopes. It probes the exported 3MF for the plate contacts and separate PCB stops. In `tray.json`, `pcb_rev` identifies the mounting pattern, `tray_rev` the print revision.
 6. `check_reliefs.py` checks the stops and screw necks against the KiCad back courtyards and the **actual Gerber ZIP**. It matches via centres to the plated drills and requires 1 mm from each support edge to the full via copper ring, even under solder mask. It checks the routed slots, circular ends, drills and continuous end bands with two cutter diameters. `battery_fit.py` checks a nominal cell, connector and lead envelope.
 
