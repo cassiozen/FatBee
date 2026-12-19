@@ -21,9 +21,15 @@ from progressive import ANGLE, BLEND, FLAT, HALF_WIDTH, RADIUS, RISE, arc, surfa
 OUT = layout.PRINT_DIR
 NAME = "faceplate"
 STOCK = 1.2                     # seating lips
-WEB = 2.1                       # ribs between the underside pockets
+WEB = 2.4                       # ribs between the underside pockets
+CONTACT = 2.1                   # original screw boss and post depth, measured from the top
+SEAT = 16.0
+CLIP_SPAN = 16.8                # widen only the middle of the two clip sides
+CLIP_LENGTH = 10.0
+PIN_RADIUS, CENTRE_RADIUS = 0.75, 3.0
 RIM = 3.2                       # bearing flange outside the PCB
 RIM_WIDTH = 3.4
+RIM_RAISE = 0.6                 # add stock above the ledge, not into the tray
 STAB_OFFSET = 12.0              # 24 mm centres, independent of keycap width
 STAB_WIDTH = 6.4
 STAB_HEIGHT = 6.8
@@ -94,9 +100,27 @@ def perimeter(inset=0, base=-15, ceiling=20, extension=0):
             .extrude(ceiling - base).edges("|Z").fillet(5 - inset).val())
 
 
+def contact_reliefs():
+    """Seat the existing tray on the original datum inside the thicker ribs."""
+    clearance = 0.4
+    for _, plane in screw_frames():
+        tool = cq.Solid.makeCylinder(SCREW["boss"]/2 + clearance, 2, (0, 0, -CONTACT-2))
+        yield tool.moved(plane.location)
+    # The five tips are vertical, with tops clipped to the curved underside.
+    tips = []
+    for u, v in geo.PIN_HOLES.values():
+        x = surface(u, layout.NEUTRAL)[0]
+        tips.append(cq.Solid.makeCylinder(PIN_RADIUS + clearance, 30, (x, v, -10)))
+    tips.append(cq.Solid.makeCylinder(CENTRE_RADIUS + clearance, 30, (*geo.CENTRE_POST, -10)))
+    yield cq.Compound.makeCompound(tips).intersect(skin(CONTACT, WEB + 1))
+
+
 def blank():
-    plate = skin(0, RIM).intersect(perimeter())
-    return plate.cut(skin(WEB, RIM + 1).intersect(perimeter(RIM_WIDTH))).clean()
+    assert CONTACT < WEB <= layout.PLATE_TO_PCB - 0.4
+    plate = skin(-RIM_RAISE, RIM).intersect(perimeter())
+    inner = perimeter(RIM_WIDTH)
+    return plate.cut(skin(-RIM_RAISE - 1, 0).intersect(inner),
+                     skin(WEB, RIM + 1).intersect(inner), *contact_reliefs()).clean()
 
 
 def rounded(w, h, bottom, top, radius=0.5, x=0, y=0):
@@ -153,6 +177,27 @@ def tools():
     return switch, stabilizer, channel
 
 
+def clip_pocket():
+    # A square step behind each clip. Leave the corners and the row-to-row
+    # ribs intact, especially between the two differently angled T/Y seats.
+    base = rounded(SEAT, SEAT, -5, -STOCK, 1)
+    clips = rounded(CLIP_SPAN, CLIP_LENGTH, -5, -STOCK, 1)
+    return base.fuse(clips).clean()
+
+
+def export_switch_coupon():
+    """Replicate the rib-to-lip step missing from the thin spacebar sample."""
+    switch = rounded(*layout.CUT, -5, 2)
+    coupon = rounded(22, 22, -WEB, 0, 2).cut(switch, clip_pocket()).clean()
+    assert coupon.isValid() and len(coupon.Solids()) == 1
+    path = OUT / "switch-fit-test.stl"
+    coupon.rotate((0, 0, 0), (0, 1, 0), 180).exportStl(str(path), tolerance=0.005, relative=False)
+    mesh = trimesh.load_mesh(path)
+    assert mesh.is_volume and mesh.body_count == 1 and mesh.euler_number == 0
+    assert np.allclose(mesh.extents, [22, 22, WEB])
+    print("Switch fit test:", mesh.extents, "mm, pocket up")
+
+
 def export_coupon():
     """Use the plate's exact cutters on a small flat sample. Wire channel faces up."""
     switch, stabilizer, channel = tools()
@@ -171,16 +216,18 @@ def build():
     body = blank().cut(*rear_passages())
     openings, lands, features, outlines = [], [], [], []
     switch, stabilizer, channel = tools()
+    pocket = clip_pocket()
 
     def seat(plane, space, transition):
         # Face both sides to preserve clip thickness where the base is curved.
         # Bridge both stabs and the switch with one rigid flat, including the wire.
-        w, h, y = (33, 17.6, 0.75) if space else (16, 16, 0)
+        w, h, y = (33, 17.6, 0.75) if space else (SEAT, SEAT, 0)
         if space:
             lands.append(rounded(w, h, -STOCK, 0, 1, y=y).moved(plane.location))
         if transition or space:
             openings.append(rounded(w, h, 0, 2, 1, y=y).moved(plane.location))
-        openings.append(rounded(w, h, -5, -STOCK, 1, y=y).moved(plane.location))
+        underside = rounded(w, h, -5, -STOCK, 1, y=y) if space else pocket
+        openings.append(underside.moved(plane.location))
 
     def feature(name, plane, tool, width, height, centre_y=0):
         openings.append(tool.moved(plane.location))
@@ -226,10 +273,38 @@ def build():
     return body.Solids()[0], features
 
 
+def check_key_spacing(seats):
+    """Check pitch on both straight wings and project 1U CFX skirts at the centre too."""
+    caps = {}
+    for key in design.KEYS:
+        if key.w != 1:
+            continue
+        seat = seats[key.name]
+        p, x, z = (np.asarray(seat[k]) for k in ("centre", "x_axis", "normal"))
+        y = np.cross(z, x)
+        caps[key.name] = Polygon([(p + z + 8.25*(i*x + j*y))[:2]
+                                  for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+
+    # These triples have a 1U neighbour to the right and a staggered key below.
+    for name, right, below in (("Q", "W", "A"), ("I", "O", "K")):
+        seat = seats[name]
+        x = np.asarray(seat["x_axis"])
+        y = np.cross(seat["normal"], x)
+        p = np.asarray(seat["centre"])
+        assert np.allclose(seats[right]["centre"] - p, layout.PITCH_X*x), name
+        assert np.isclose((p - seats[below]["centre"]) @ y, layout.PITCH_Y), name
+
+    gaps = [(p.distance(q), a, b) for a, p in caps.items() for b, q in caps.items() if a < b]
+    assert min(gaps)[0] > 0, min(gaps)
+    gap, a, b = min(g for g in gaps if routes.KEY[g[1]].row == routes.KEY[g[2]].row)
+    print(f"1U CFX: minimum projected same-row gap {gap:.3f} mm ({a}, {b})")
+
+
 def check_seats(mesh, features):
     """Measure the exported part in each seat's local frame; a clear bore alone isn't enough."""
     probes = []
     seats = {f["name"]: f for f in features}
+    check_key_spacing(seats)
 
     def probe(origin, direction, distance, label):
         probes.append((origin, direction, distance, label))
@@ -242,7 +317,12 @@ def check_seats(mesh, features):
             for s in (-1, 1):
                 probe(p - 0.55*z, s*x, layout.CUT[0]/2, f"{name} half width")
                 probe(p - 0.55*z, s*y, layout.CUT[1]/2, f"{name} half height")
-                probe(p + s*7.4*x - 4*z, z, 4 - STOCK, f"{name} clip shoulder")
+                for offset in (7.1, CLIP_SPAN/2 - 0.1):
+                    probe(p + s*offset*x - 4*z, z, 4 - STOCK, f"{name} flat clip shoulder")
+                if name not in ("LSPC", "RSPC"):
+                    for along in (-3.9, 0, 3.9):
+                        for depth in (STOCK + 0.1, WEB - 0.35):
+                            probe(p + along*y - depth*z, s*x, CLIP_SPAN/2, f"{name} clip wall")
                 for axis in (x, y):
                     probe(p + s*7.4*axis + 2*z, -z, 2, f"{name} seat")
             if name in ("LSPC", "RSPC"):
@@ -268,7 +348,7 @@ def check_seats(mesh, features):
             axis = np.array(shift["x_axis"])
             assert np.allclose(n, shift["normal"])
             offset = (p - shift["centre"]) @ np.array([axis, np.cross(n, axis)]).T
-            skirt = layout.PITCH * np.array([geo.LEFT_SHIFT.w, 1]) / 2 - 1
+            skirt = np.array([layout.PITCH_X * geo.LEFT_SHIFT.w, layout.PITCH_Y]) / 2 - 1
             cover = skirt - abs(offset) - SCREW["countersink"]/2
             assert cover.min() > 0.5, f"H3 exposed at left Shift: {cover}"
             print(f"H3: {cover.min():.2f} mm minimum cover under nominal left Shift skirt")
@@ -278,13 +358,15 @@ def check_seats(mesh, features):
             probe(p + 0.94*radial + 2*n, -n, None, f"{ref} bore radius")
             probe(p + 1.30*radial + 2*n, -n, 2 + SCREW["countersink"]/2 - 1.30, f"{ref} countersink")
             if ref == "H3":
-                probe(p + SCREW["boss"]/2*radial - 4*n, n, 4-WEB, "H3 full-thickness seat")
+                probe(p + SCREW["boss"]/2*radial - 4*n, n, 4-CONTACT, "H3 boss seat")
     # Sample the straight parts of the side walls, just inside the outer edges.
     for v in (-32, 52):
         for s in (-1, 1):
-            probe((s*(HALF_WIDTH - 0.05), v, 2), (0, 0, -1), 2 - 0.05*math.tan(ANGLE), "rim")
+            height = 0.05*math.tan(ANGLE) + RIM_RAISE/math.cos(ANGLE)
+            probe((s*(HALF_WIDTH - 0.05), v, 2), (0, 0, -1), 2 - height, "raised rim")
         probe((0, v, RISE + 2), (0, 0, -1), 2, "crown")
-    for u, depth in ((0, WEB), (60, WEB), (147, RIM), (-147, RIM)):
+    rim_u = HALF_WIDTH - 2.3
+    for u, depth in ((0, WEB), (60, WEB), (rim_u, RIM), (-rim_u, RIM)):
         x, z, angle = surface(u)
         n = np.array([math.sin(angle), 0, math.cos(angle)])
         probe(np.array([x, 52, z]) - 5*n, n, 5 - depth, "rib / rim thickness")
@@ -326,7 +408,7 @@ def export(body, features):
         assert part.is_volume and part.body_count == 1
         assert part.euler_number == 2 - 2 * (len(features) + len(geo.BOSS_HOLES))
         assert abs(part.volume / body.Volume() - 1) < 0.001
-        assert abs(part.bounds[1, 2] - RISE) < 0.001
+        assert abs(part.bounds[1, 2] - RISE - RIM_RAISE) < 0.001
         if suffix == ".3mf":
             check_seats(part, features)
     for name in ("6", "B"):
@@ -334,8 +416,10 @@ def export(body, features):
         assert np.allclose(item["normal"], (0, 0, 1)) and abs(item["centre"][2] - RISE) < 1e-6
     meta = dict(units="mm", layout=layout.SOURCE.name, pcb_rev=design.MOUNT_REV,
                 plate_rev=design.PLATE_REV, splay_deg=layout.SPLAY,
+                pitch_x=layout.PITCH_X, pitch_y=layout.PITCH_Y,
                 rise=RISE, flat_width=2*FLAT, blend_length=BLEND, radius=RADIUS,
                 wing_angle_deg=math.degrees(ANGLE), stock=WEB, clip=STOCK,
+                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=CLIP_LENGTH, rim_raise=RIM_RAISE,
                 rim=RIM, rim_width=RIM_WIDTH, rear_ports=dict(J1=USB, SW71=POWER_SLOT),
                 wire_relief=WIRE_RELIEF, stabilizer_pitch=2*STAB_OFFSET, openings=features,
                 screw=SCREW, mounts=[dict(ref=ref, centre=p.origin.toTuple(), normal=p.zDir.toTuple())
@@ -347,4 +431,5 @@ def export(body, features):
 if __name__ == "__main__":
     print(f"Rise {RISE} mm, wings {math.degrees(ANGLE):.4f}°, R {RADIUS:.3f} mm", flush=True)
     export(*build())
+    export_switch_coupon()
     export_coupon()

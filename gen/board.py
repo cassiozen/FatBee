@@ -25,14 +25,14 @@ def RD(p):
 # Board edge relative to the keys; the case cavity is this outline + 0.75 mm:
 EDGE_BOTTOM = 12.25                   # in front of the bottom row of key centres
 TOP_ROW_BAND = 9.69                   # top-row routing datum, not a board edge
-HALF_WIDTH = 145.65                   # equal margins from X=0; clears Esc's outer socket pad
+HALF_WIDTH = 149.15                   # equal margins from X=0; clears Esc's outer socket pad
 REAR = 55.25             # flat at the USB connector only
 REAR_ANGLE = 3.5         # degrees from horizontal, mirrored about the ridge
 REAR_RADIUS = 4.0
 FLAT_X = 12.0            # short straight land for a centred USB opening
 SLOT = 1.10              # routed width, with clearance for a Ø1.0 mm tool
-SHIFT_X = layout.PITCH * math.cos(math.radians(layout.SPLAY))
-SHIFT_Y = layout.PITCH * math.sin(math.radians(layout.SPLAY))
+SHIFT_X = layout.PITCH_X * math.cos(math.radians(layout.SPLAY))
+SHIFT_Y = layout.PITCH_X * math.sin(math.radians(layout.SPLAY))
 BUS_START, PORT = 7.4, 12.6 + SHIFT_X
 BUS_SPAN = (8.4, 29.8)
 BUS_BAND = (41.5, 47.9)        # V range before adding the rear bus sweep
@@ -46,7 +46,7 @@ CENTRE_POST = (0, -42)
 CENTRE_WINDOW = 8.60     # routed, for the existing Ø6 plate support
 
 # nRF52840 module on the left half, left-local frame, antenna pointing west.
-MOD = (-37.47 - layout.PITCH, 45.05)
+MOD = (-38.4 - layout.PITCH_X, 45.05)
 
 
 def rear(x):
@@ -105,8 +105,9 @@ def relief_paths():
             (-20.38, 6.36), (-20.05, -5.1), (-21.55, -7.7),
             (-21.55, -13.45), (-13.9, -14.85), (-10.65, -14.85),
             (-10.65, -31.6), (-10.34, -34.55)]
+    # Pull the elbow inboard of U's outer socket land.
     right = [(10, STOP_Y), (10, 30.9), (7.8, 28.7), (7.8, 22.14),
-             (16.3, 22.14), (16.3, 13.2), (14.25, 10.66), (14.25, 5.2),
+             (16.3, 22.14), (16.3, 13.2), (13.95, 10.66), (13.95, 5.2),
              (18.3, 1.1), (18.3, -5.8), (17.4, -8.3), (17.4, -14.25),
              (13.7, -14.85), (9.9, -14.85), (9.9, -31.5), (10.34, -34.55)]
     # Change direction inside the clip windows. Leave all four stem
@@ -167,15 +168,15 @@ def body():
 # follows the left Shift overhang; H8 stays in the gap by the arrow keys.
 LEFT_SHIFT = next(k for k in design.KEYS if k.name == "LSFT")
 BOSS_HOLES = {
-    "H1": LD((-103.28, 21.10)), "H6": RD((103.28, 21.10)),
-    "H3": LEFT_SHIFT.pt(-12.5, -0.5), "H8": RD((118.00, -33.03)),
-    "H4": LD((-45.30, -33.03)), "H7": RD((45.30, -33.03)),
+    "H1": LD((-105.85, 21.10)), "H6": RD((105.85, 21.10)),
+    "H3": LEFT_SHIFT.pt(-12.5, -0.5), "H8": RD((120.95, -33.03)),
+    "H4": LD((-46.45, -33.03)), "H7": RD((46.45, -33.03)),
 }
 PIN_HOLES = {
-    "H2": LD((-45.4, row_y("L", 0) - layout.PITCH/2)),
-    "H5": RD((49.12, 20.61)),
-    "H9": LD((-24.0, row_y("L", 1) - layout.PITCH/2)),
-    "H10": RD((21.25, row_y("R", 1) - layout.PITCH/2)),
+    "H2": LD((-46.55, row_y("L", 0) - layout.PITCH_Y/2)),
+    "H5": RD((49.15, 20.61)),
+    "H9": LD((-24.6, row_y("L", 1) - layout.PITCH_Y/2)),
+    "H10": RD((20.6, row_y("R", 1) - layout.PITCH_Y/2)),
 }
 DRILLED_SUPPORTS = {**BOSS_HOLES, **PIN_HOLES}
 BOSS_BORE, PIN_BORE = 4.1, 2.2
