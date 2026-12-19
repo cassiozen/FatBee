@@ -1,6 +1,6 @@
-# Ordering FatBee PCB 1.10 at JLCPCB
+# Ordering FatBee PCB 2.2 at JLCPCB
 
-Pair this board with [faceplate 1.5 and tray 1.4](../3d_print/README.md). Order the board flat. **Start with bare boards.** Check the bend and a few sockets before spending money on assembly. This revision has not yet been tested in hardware.
+Pair this board with [faceplate 1.12 and tray 1.8](../3d_print/README.md). Order the board flat. **Start with bare boards.** Check the bend and a few sockets before spending money on assembly. This revision has not yet been tested in hardware.
 
 ## Files to upload
 
@@ -13,7 +13,7 @@ Pair this board with [faceplate 1.5 and tray 1.4](../3d_print/README.md). Order 
 | Field | Selection |
 |---|---|
 | Material and format | Rigid FR-4, 2 layers, one design, single PCB, not a customer panel |
-| Finished board | 291.30 × 119.72 mm bounding box, **0.6 mm** thick; reject an automatic change to 0.8 or 1.6 mm |
+| Finished board | 298.30 × 119.94 mm bounding box, **0.6 mm** thick; reject an automatic change to 0.8 or 1.6 mm |
 | Copper and finish | 1 oz outer copper, ENIG, **green solder mask**, white silkscreen. Black/white mask needs a wider dam than the 0.12 mm at the sockets |
 | Vias | Tented both sides; 0.30 mm drill / 0.60 mm diameter vias. Keep component holes and USB shell slots open |
 | Outline | CNC route the supplied GM1 including internal cutouts and 1.10 mm relief slots with a tool no larger than Ø1.0 mm. No V-score across the board |
@@ -29,18 +29,18 @@ The board exceeds the recommended 250 mm panel dimension; do not panelize it you
 - **J1:** [HRO TYPE-C-31-M-12, C165948](https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948), drawing 2020-12-08. Check the exact connector lot on the bare board. The four plated shell stakes have no paste apertures: require secondary soldering and inspection of all four, with low-profile joints clear of the plate.
 - **Battery switch:** Confirm [SW71, C18197923](https://jlcpcb.com/partdetail/C18197923), C&K **PCM12SMTBR** ([300 mA at 6 V DC](https://www.littelfuse.com/products/switches/slide-switches/pcm/pcm12smtbr)). The charger remains at 100 mA nominal. Check the two Ø0.90 mm locating holes, four retaining tabs and rear-facing actuator. Do not substitute a 50 mA switch.
 - **Sourcing:** Confirm stock for [69 Kailh sockets, C5333465](https://jlcpcb.com/partdetail/C5333465), [one Raytac MDBT50Q-1MV2, C5118826](https://jlcpcb.com/partdetail/C5118826) and [one JST battery connector, C295747](https://jlcpcb.com/partdetail/C295747) per board. Check quantities including attrition in Parts Manager. Use pre-order or [Global Sourcing](https://jlcpcb.com/features/global-sourcing-parts) for exact parts. Do not accept a missing module or substitute a similar footprint without review. The radio has hidden pads and JLCPCB lists X-ray inspection as required.
-- **Handling and size:** Obtain written acceptance of the 291.30 × 119.72 × 0.60 mm slotted board. The [0.6 mm FAQ](https://jlcpcb.com/resources/pcb-thickness) and [dimensions table](https://jlcpcb.com/help/article/pcb-dimensions) give different limits. Confirm fixture support for fabrication, assembly, rail removal and shipment. Keep flat throughout; no forming at the factory.
+- **Handling and size:** Obtain written acceptance of the 298.30 × 119.94 × 0.60 mm slotted board. The [0.6 mm FAQ](https://jlcpcb.com/resources/pcb-thickness) and [dimensions table](https://jlcpcb.com/help/article/pcb-dimensions) give different limits. Confirm fixture support for fabrication, assembly, rail removal and shipment. Keep flat throughout; no forming at the factory.
 
 ## Check the factory preview
 
 - **23 part numbers, 166 placements, all bottom.** SW1–SW69 are 69 sockets, not switches. D1–D69 are 69 separate matrix diodes. J3 is an unpopulated SWD header pattern. No assembly parts are fitted at the mechanical supports.
 - The placement file uses absolute millimetres with the same origin as the Gerbers. Negative Y is expected. Angles are counterclockwise in degrees, normalized to [0, 360). Do not mirror coordinates or apply a blanket rotation. The socket pick points are offset from the switch centres. SW71 uses the centre of the fixed case, 0.30 mm toward the rear from the PCM12 footprint origin.
 - Compare against the [KiCad board](fatbee.kicad_pcb) viewed from underneath, with USB at the rear. The [build script](../gen/README.md) also produces a mirrored `pcb/fab/fatbee-assembly-bottom.svg` locally. Confirm the socket contact holes line up, especially SW8 and the angled centre keys. Verify the pin-1 end of U1/U2/U3/Q1, antenna direction, cathodes on D1–D72, USB-C opening and four shell slots, battery connector pin 1 (+), and slider direction. JLCPCB library rotations and actual pickup offsets require factory confirmation.
-- Verify the `FatBee 1.10` silkscreen and H3 beside SW46 (left Shift). In the supplied absolute drill coordinates, the Ø4.1 mm hole is at X68.277 Y−111.961.
+- Verify the `FatBee 2.2` silkscreen and H3 beside SW46 (left Shift). In the supplied absolute drill coordinates, the Ø4.1 mm hole is at X66.355 Y−111.734.
 - J1: **two 0.60 × 1.40 mm** plated slots nearest the board edge, **two 0.60 × 1.70 mm** plated slots beside the contacts, 8.65 mm across and 4.18 mm between pairs. Two Ø0.60 mm non-plated locating holes are 5.78 mm apart and 5.79 mm from the board edge. Check all 12 physical lands for the 16 contacts, including the shared GND and VBUS pairs.
 - The GM1 has one exterior and **eight internal contours**: two long slots incorporating the four wire-clip pockets, one short horizontal slot, four separate stabilizer stem openings and the Ø8.60 mm centre window. All three slots are 1.10 mm wide. The six **Ø2.00 mm circular ends are part of the routed contours**. Do not add drill hits, tabs, overcuts or webs there.
 - Check the independent **7.00 mm overall** horizontal relief between SW8 (6) and SW22/SW23 (T/Y). Its end centres are at X177.00 and X182.00, both Y−79.65 in the supplied absolute Gerber coordinates. Do not connect it to the long slots.
-- The two long slots stop 22 mm short of the rear edge and turn outward above the spacebars. Neither reaches any board edge. Confirm six Ø4.10 mm unplated boss holes and four Ø2.20 mm unplated pin holes (H2/H5/H9/H10). The narrowest pin-to-slot web is nominally 1.01 mm at H9; keep it intact.
+- The two long slots stop 22 mm short of the rear edge and turn outward above the spacebars. Neither reaches any board edge. Confirm six Ø4.10 mm unplated boss holes and four Ø2.20 mm unplated pin holes (H2/H5/H9/H10). The narrowest pin-to-slot web is nominally 1.34 mm at H9; keep it intact.
 
 ## Suggested fabrication note
 

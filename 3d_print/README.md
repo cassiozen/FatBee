@@ -4,21 +4,26 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.5 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 298.6 × 130.8 × 15.92 |
-| Tray 1.4 | [3MF](tray.3mf) | [STEP](tray.step) | 303 × 209.51 × 24.01 |
-| Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
+| Faceplate 1.12 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
+| Tray 1.8 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
+| Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
+| Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Pair tray 1.4 with faceplate 1.5 and [PCB 1.10](../pcb/README.md). The stops follow this board's socket positions. Don't mix them with faceplate 1.4 or PCB 1.9. The mounting pattern is unchanged from tray 1.3, but the [battery bay](#battery) is narrower. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.12 and tray 1.8 together** with [PCB 2.2](../pcb/README.md). Only the faceplate changed from 1.11. Each recess now has a flat, 1.10 mm thick floor from the clip lips to the corners. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
 ## Before the full print
 
-Print the [fit sample](spacebar-fit-test.stl) flat, **wire channel up**, at 100% in millimetres. It uses the same 13.8 × 13.9 mm switch opening and 1.2 mm lip as the plate. Insert a Choc V1 switch from the flat side. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out. Don't force the switch or scale the keyboard to correct the fit.
+Print the [switch clip sample](switch-fit-test.stl) at 100% in millimetres, **recess up**. It reproduces the 2.4 mm rib, 13.8 × 13.9 mm opening and **uniform 1.10 mm seat**. The two side recesses extend 1.5 mm past the opening. Use 0.10 mm layers for the flat sample and check the preview: coarser layers may round the seat back to 1.20 mm. Look for one flat shelf up to the surrounding rib. Insert a Choc V1 switch from the flat side with its clips facing the wider recesses. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out.
 
-Fit a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.25U keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
+If printing the full plate at an angle, repeat the sample at that angle with the same layer height and supports. Check the slicer's layer preview for unsupported overhangs or support material filling the step. Don't force the switch or scale the keyboard to correct the fit.
 
-Check your keycap skirts too. The layout uses **18.05 mm pitch measured along the surface**. Projecting rectangular caps 1 mm above the seats (17.5 × 16.5 mm for 1U, 40.06 × 16.5 mm for 2.25U) leaves minimum gaps of about 0.42 mm between Y and U, 0.43 mm between T and Y and 2.63 mm between the spacebars. At 18 × 17 mm even a 1.5 mm corner radius leaves an overlap in projection at Y/U. Actual taper, corner radii and travel matter. The sample doesn't test spacing between keys.
+For the [spacebar sample](spacebar-fit-test.stl), print flat with the wire channel up. The switch and stabilizers share a 1.10 mm seat. Only the separate wire channel is thinner, at 1.00 mm. Fit a switch and a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.25U keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
+
+The pitch measured along the plate is **18.50 mm along each row and 18.05 mm between rows**. A 16.50 × 16.50 mm CFX cap leaves a nominal 2.00 mm side gap and 1.55 mm front-to-back gap on a regular 1U grid. Projecting rectangular CFX skirts 1 mm above the seats gives about 1.97 mm at F/G and H/J, 1.89 mm at Y/U and **0.75 mm at T/Y**, the tightest pair.
+
+Rectangular 17.5 × 16.5 mm skirts overlap in projection at T/Y. Check both keys through their full travel before fitting the rest of the caps. Actual taper and corner radii matter. Two 40.06 × 16.5 mm spacebars leave about 3.49 mm between them. The sample doesn't test spacing between keys.
 
 ## Slicing
 
@@ -26,7 +31,7 @@ The 3MF files contain full-scale meshes in assembly coordinates. They don't incl
 
 - **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 210 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
 - **Choose orientation for the surfaces that matter.** If the tray fits flat, print it inside up so the PCB stops grow from the floor. Preview the overhangs, first-layer contact and support removal. A rear-edge-down print starts on small separated patches and needs good adhesion and lateral support, including under the posts. The plate's curved top and underside aren't flat bed faces.
-- Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. The clip lips are 1.2 mm thick; the reinforcing ribs are 2.1 mm.
+- Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. The plate has 2.4 mm ribs and a 3.8 mm perimeter flange below the smooth top, except at the port openings.
 - Check for warping before assembly. The tray sits directly on a flat desk without feet. The rear rises under the USB port, but the front and the area beneath the battery should not rock.
 
 ## Hardware
@@ -44,9 +49,9 @@ The six screw bosses and five tall tips support the **faceplate**. The 38 shorte
 
 Most short posts serve one or two sockets. Check fit and flex especially where three sockets share a post: `1`, `2` and `Q` on the left, and right bracket, backslash and Enter on the right.
 
-The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 1.10. Recheck this clearance before using a rerouted board.
+The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.2. Recheck this clearance before using a rerouted board.
 
-Tray 1.4 adds stops beside `0`, `O`, `P` and `L` and moves the `J` stop toward `K`. **K is directly over the cell and has no local stop.** Never use the cell as backing.
+Stops beside `0`, `O`, `P`, `L` and `J` surround the battery bay. **K is directly over the cell and has no local stop.** Never use the cell as backing.
 
 The stops don't restrain upward movement or directly support socket housings. **Remove the tray for switch changes** on this prototype. Disconnect USB and the battery, release both clips and pull along the switch axis. Replace one switch at a time, supporting the socket back by hand during insertion.
 
@@ -57,10 +62,10 @@ The reference pack is the [Adafruit 1578](https://www.adafruit.com/product/1578)
 ![Battery location and lead path through the rear gap of the bay](../images/battery.png)
 
 1. With USB and the cell disconnected, centre the reference pack flat in the **40 × 34 mm** bay. With the rear ports at the top, leave 2 mm on each side and 2.5 mm front and rear. Use removable battery adhesive up to 0.5 mm thick. Don't clamp or compress the cell.
-2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Loop around the right of the `0` stop (SW12) and approach J2 from the right. Keep the leads low, clear of the posts, solder joints and charger. The model uses about 81 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
+2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Loop around the right of the `0` stop (SW12) and approach J2 from the right. Keep the leads low, clear of the posts, solder joints and charger. The model uses about 80 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
 3. **Check polarity with a meter before connecting.** J2 pin 1 (`+`, toward the rear) is battery positive; pin 2 is ground. Keyed JST-PH plugs are sold wired both ways. Don't connect a reversed or uncertain pack.
 
-For a substitute, stay within **36 × 30 × 5 mm** including protection and wrap. Wider packs that fit tray 1.3 may not fit this tray. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.29 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
+For a substitute, stay within **36 × 30 × 5 mm** including protection and wrap. Wider packs that fit tray 1.3 may not fit this tray. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.30 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
 
 ## Assembly
 

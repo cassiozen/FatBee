@@ -8,7 +8,7 @@ from router import BOTH, B, F, Grid, rot
 
 DIODE = (1.45, 4.6)      # diode centre in key-local coords (x right, y toward the rear)
 KEY = {k.name: k for k in design.KEYS}
-SERVICE = {"J3": (-120.5, 46.0), "SW70": (-119.8, 12.0)}
+SERVICE = {"J3": (-123.55, 46.36), "SW70": (-122.8, 12.35)}
 CHARGER = (61.0, 51.9)
 BATTERY = (46.0, 51.9)
 # C165948: pegs 5.79 from PCB edge and 6.28 behind the connector mouth.
@@ -119,8 +119,8 @@ LANE = 0.46              # pitch of the trunk lanes
 
 
 # Row taps live on the straight wings, not in the cylindrical sections.
-TRUNK_L = {r: -37.4 - (4 - r)*LANE for r in range(1, 5)}
-TRUNK_R = {r: 35.9 + (4 - r)*LANE for r in range(1, 5)}
+TRUNK_L = {r: -38.35 - (4 - r)*LANE for r in range(1, 5)}
+TRUNK_R = {r: 36.45 + (4 - r)*LANE for r in range(1, 5)}
 TAP = 0.2      # tap via offset from its lane, clears the neighbouring trunk track
 
 
@@ -138,7 +138,7 @@ def col_turns():
     out = {}
     # Fan-out datum above key 8, independent of the pin position on key 7.
     y8 = geo.row_y("R", 0) + 6.08
-    a8 = geo.RD((45.28, y8))
+    a8 = geo.RD((46.4, y8))
     for k in (q for q in design.KEYS if q.zone == "R" and q.row == 0):
         p = loc(k, -5, -3.75, ar)
         if k.col == 8:
@@ -162,8 +162,8 @@ class Ctx:
         for tip in geo.stop_centres():
             self.w.circle(BOTH, 0, tip, geo.STOP_DIAMETER/2 + 0.50)
         self.w.poly(BOTH, 0, antenna())
-        self.gl = Grid(self.w, geo.ANG_L, (-150.0, -58.0, 3.0, 63.0))
-        self.gr = Grid(self.w, geo.ANG_R, (-15.0, -58.0, 150.0, 63.0))
+        self.gl = Grid(self.w, geo.ANG_L, (-154.0, -58.0, 3.0, 63.0))
+        self.gr = Grid(self.w, geo.ANG_R, (-15.0, -58.0, 154.0, 63.0))
         self.gc = Grid(self.w, 0.0, (-16.0, 19.0, 41.0, geo.REAR + 1.5))
         self.gi = Grid(self.w, 0.0, (-28.0, -40.0, 23.0, 46.0))
         self.gp = Grid(self.w, 0.0, (12.0, 39.0, 115.0, 64.0))
@@ -240,7 +240,7 @@ def trunks(c):
             xl = lanes[r]
             if r == 4:
                 # Leave room beside C's enlarged socket pad and outside the stabilizer window.
-                tx = -38.95 if zone == "L" else 39.4
+                tx = -39.4 if zone == "L" else 40.35
                 yb = geo.row_y(zone, 3) + 2.6
                 pts = [(tx, y), (tx, yb), (xl, yb + abs(xl - tx))]
             else:
@@ -259,7 +259,7 @@ def trunks(c):
                 # Step below H2 before rising between keys 3 and 4.
                 yb = left_band - 0.45 * (4 - r)
                 xn = mx + ROW_TVIA[r]
-                turn = -40 - 0.2*r
+                turn = -41 - 0.2*r
                 pts += [(xl, yb), (turn, yb), (turn - 2.2, yb - 2.2),
                         (xn, yb - 2.2), (xn, my + ROW_LANE[r])]
                 c.line(F, f"ROW{r}", [rot(p, ang) for p in pts])
@@ -267,7 +267,7 @@ def trunks(c):
                 # Keep the entire fan on the straight wing.
                 xv, vv = ROW_RVIA[r]
                 yb = right_band - 0.45 * (r - 1)
-                xn = 30.5 + (4-r)*LANE
+                xn = 31.1 + (4-r)*LANE
                 pts += [(xl, yb), (xn, yb)]
                 a = rot((xn, fan + 0.2 * r), ang)
                 assert 0 < xv - a[0] < vv - a[1], (r, a)
@@ -442,7 +442,7 @@ def controller(c):
         ln(B, f"ROW{r}", drop(ROW_V[r], y, 18.95 - 0.18 * r) + [(p[0], y), p])
         via(f"ROW{r}", (ROW_TVIA[r], y))
     x0, x1, yl = c.row_end[("L", 0)]
-    ex, ey = loc(KEY["4"], 0.3, 0, geo.ANG_L)[0] - mx, yl - my
+    ex, ey = loc(KEY["4"], 0.6, 0, geo.ANG_L)[0] - mx, yl - my
     px, py = lport(ROW_V[0])
     ln(B, "ROW0", [(px, py), (px, ey + px - ex), (ex, ey)])
     p = U(design.ROW_PADS[0])
@@ -527,7 +527,7 @@ def service(c):
     """Service strip between the macro keys and the left end of the typing block."""
     pad = c.b.pad
     def S(x, y):
-        return M(x + layout.PITCH, y)
+        return M(x + layout.PITCH_X - 2, y)
     # The antenna keep-out separates the service-side pour from the radio.
     # Carry its return alongside SWDCLK and rejoin both pours west of the antenna.
     tie = M(-20, -4.65)
@@ -660,12 +660,12 @@ def _inside(p, poly):
 def stitch(c, blocked):
     """GND vias tying the two pours together wherever both layers are free. blocked(p): under a part."""
     keep = [k[1] for k in keepouts()] + [[M(-8.4, -5.9), M(8.4, -5.9), M(8.4, 5.9), M(-8.4, 5.9)]]
-    e = layout.PITCH / 2
+    ex, ey = layout.PITCH_X / 2, layout.PITCH_Y / 2
     cands = []
     for k in design.KEYS:
         if k.zone in "LR":
             g = c.gl if k.zone == "L" else c.gr
-            cands += [(g, k.pt(x, y)) for x in (-e, 0, e) for y in (-e, 0, e) if x or y]
+            cands += [(g, k.pt(x, y)) for x in (-ex, 0, ex) for y in (-ey, 0, ey) if x or y]
     cands += [(c.gl, M(-3.0 + 2.5 * i, -9.5 + 2.5 * j)) for i in range(9) for j in range(8)]
     cands += [(c.gl, (x, v)) for x in range(-138, -27, 4) for v in (51.5, 55.0, 58.5, 61.5)]
     cands += [(c.gr, (x, v)) for x in range(14, 139, 4) for v in (48.5, 52.0, 55.5, 59.0, 61.5)]

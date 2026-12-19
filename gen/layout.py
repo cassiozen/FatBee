@@ -15,7 +15,8 @@ FAB_DIR = ROOT / "pcb" / "fab"
 SOURCE = ROOT / "keyboard-layout.json"
 KLE = json.loads(SOURCE.read_text())
 
-PITCH = 18.05   # mm per key unit along the tented plate
+PITCH_X = 18.50  # mm per key unit along a splayed row on the plate
+PITCH_Y = 18.05  # row spacing, also the original square KLE grid
 V6 = 30.646     # V of key 6; arbitrary datum, every V in gen/ hangs on it
 CUT = (13.8, 13.9)   # Choc V1 opening, local width × height in mm
 # Ring-free prototype 1: retain the original seat datum. This is a fit target,
@@ -80,9 +81,16 @@ def _cutouts():
     """Plate cutouts: u along the plate from the ridge (X for the flat keys), v, rot CCW (y-up)."""
     ks = _kle(KLE)
     k6 = next(k for k in ks if k["legend"].endswith("6"))
-    return [dict(zone="L" if k["r"] > 0 else "R" if k["r"] < 0 else "F",
-                 u=(k["x"] - k6["x"]) * PITCH, v=V6 - (k["y"] - k6["y"]) * PITCH, rot=-k["r"], w=k["w"],
-                 legend=k["legend"]) for k in ks]
+    cuts = []
+    for k in ks:
+        # KLE has already rotated each cluster. Expand about the ridge origin
+        # in that cluster's frame, preserving its row heights and yaw.
+        p = ((k["x"] - k6["x"]) * PITCH_Y, V6 - (k["y"] - k6["y"]) * PITCH_Y)
+        x, y = rot(p, k["r"])
+        u, v = rot((x * PITCH_X / PITCH_Y, y), -k["r"])
+        cuts.append(dict(zone="L" if k["r"] > 0 else "R" if k["r"] < 0 else "F",
+                         u=u, v=v, rot=-k["r"], w=k["w"], legend=k["legend"]))
+    return cuts
 
 
 CUTOUTS = _cutouts()
@@ -112,7 +120,7 @@ def _rows(cuts, sign):
     loc.sort(key=lambda t: -t[0][1])
     rows, cur = [], [loc[0]]
     for t in loc[1:]:
-        if abs(t[0][1] - cur[-1][0][1]) > PITCH / 2:
+        if abs(t[0][1] - cur[-1][0][1]) > PITCH_Y / 2:
             rows.append(cur)
             cur = []
         cur.append(t)
