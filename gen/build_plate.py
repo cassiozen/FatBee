@@ -293,6 +293,14 @@ def check_key_spacing(seats):
         assert np.allclose(seats[right]["centre"] - p, layout.PITCH_X*x), name
         assert np.isclose((p - seats[below]["centre"]) @ y, layout.PITCH_Y), name
 
+    # Check the inverted T in the wing's frame, not in the top-view projection.
+    down = seats["DOWN"]
+    x = np.asarray(down["x_axis"])
+    y = np.cross(down["normal"], x)
+    for name, offset in (("LEFT", -layout.PITCH_X*x), ("RGHT", layout.PITCH_X*x), ("UP", layout.PITCH_Y*y)):
+        delta = np.asarray(seats[name]["centre"]) - down["centre"]
+        assert np.allclose(delta, offset, atol=0.001, rtol=0), (name, delta)
+
     gaps = [(p.distance(q), a, b) for a, p in caps.items() for b, q in caps.items() if a < b]
     assert min(gaps)[0] > 0, min(gaps)
     gap, a, b = min(g for g in gaps if routes.KEY[g[1]].row == routes.KEY[g[2]].row)

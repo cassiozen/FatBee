@@ -8,8 +8,8 @@ from collections import OrderedDict
 import layout
 
 NS = uuid.UUID("6f2c1d0e-fa7b-4bee-9000-000000000000")
-REV, DATE = "2.2", "2026-12-19"
-PLATE_REV = "1.12"  # uniform 1.10 mm recessed seats
+REV, DATE = "2.3", "2026-12-20"
+PLATE_REV = "1.13"  # bottom arrows centred on Up
 MOUNT_REV = "2.2"   # H3, H4 and H7 follow the Shift row
 
 

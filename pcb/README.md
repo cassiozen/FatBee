@@ -1,10 +1,10 @@
-# FatBee PCB 2.2
+# FatBee PCB 2.3
 
 One thin board follows the curve of the [printed faceplate](../3d_print/README.md). It carries 69 Choc V1 hot-swap sockets, the nRF52840 controller, USB-C data and power, and a charger for a single protected LiPo cell. There's no separate controller board to plug in.
 
 **Prototype, not production tested.** 
 
-![Underside of PCB 2.2, USB connector at the top](../images/pcb-bottom.png)
+![Underside of PCB 2.3, USB connector at the top](../images/pcb-bottom.png)
 
 Viewed from underneath. Some parts, including the sockets, have no 3D model and appear as pads.
 
@@ -20,9 +20,9 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.12** with tray **1.8**. Faceplates 1.10 and 1.11 also fit. No socket spacers for this prototype. |
+| Matching prints | Faceplate **1.13** with tray **1.8**. No socket spacers for this prototype. |
 
-PCB 2.2 retains the 18.50 × 18.05 mm plate pitch. The twelve sockets from left Shift through V and N through right Shift moved 0.50 mm toward B. The switch references and electrical matrix are unchanged, but the socket positions and H3/H4/H7 mounting holes are incompatible with earlier prints.
+PCB 2.3 moves SW67–SW69 (Left, Down and Right) 0.50 mm inward so Down lines up with Up. The plate pitch remains 18.50 × 18.05 mm. The switch references, electrical matrix and mounting holes are unchanged from PCB 2.2, but the three sockets require the matching faceplate.
 
 Have the factory confirm it can handle this width at 0.6 mm, including temporary rails, fixturing and depanelization. The Gerber ZIP is all you need for bare boards. Switches, caps, stabilizers, fasteners and the cell are separate purchases.
 

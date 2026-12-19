@@ -4,12 +4,12 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.12 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
+| Faceplate 1.13 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
 | Tray 1.8 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.12 and tray 1.8 together** with [PCB 2.2](../pcb/README.md). Only the faceplate changed from 1.11. Each recess now has a flat, 1.10 mm thick floor from the clip lips to the corners. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.13 and tray 1.8 together** with [PCB 2.3](../pcb/README.md). Left, Down and Right moved 0.50 mm inward to align Down with Up. Use the matching PCB and faceplate; the tray is unchanged. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -49,7 +49,7 @@ The six screw bosses and five tall tips support the **faceplate**. The 38 shorte
 
 Most short posts serve one or two sockets. Check fit and flex especially where three sockets share a post: `1`, `2` and `Q` on the left, and right bracket, backslash and Enter on the right.
 
-The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.2. Recheck this clearance before using a rerouted board.
+The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.3. Recheck this clearance before using a rerouted board.
 
 Stops beside `0`, `O`, `P`, `L` and `J` surround the battery bay. **K is directly over the cell and has no local stop.** Never use the cell as backing.
 
