@@ -4,22 +4,22 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.10 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
+| Faceplate 1.12 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
 | Tray 1.8 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
-| Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
+| Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.10 and tray 1.8 together** with [PCB 2.2](../pcb/README.md). The Shift row now sits 0.5 mm closer to B on each side. The sockets and H3, H4 and H7 mounts moved with it, so don't mix these parts with earlier revisions. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.12 and tray 1.8 together** with [PCB 2.2](../pcb/README.md). Only the faceplate changed from 1.11. Each recess now has a flat, 1.10 mm thick floor from the clip lips to the corners. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
 ## Before the full print
 
-Print the [switch clip sample](switch-fit-test.stl) at 100% in millimetres, **recess up**. It reproduces the 2.4 mm rib, 13.8 × 13.9 mm opening and 1.2 mm lip. The two side recesses now extend 1.5 mm past the opening instead of 1.1 mm. Look for a flat shelf and a distinct step, not a ramp. Insert a Choc V1 switch from the flat side with its clips facing the wider recesses. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out.
+Print the [switch clip sample](switch-fit-test.stl) at 100% in millimetres, **recess up**. It reproduces the 2.4 mm rib, 13.8 × 13.9 mm opening and **uniform 1.10 mm seat**. The two side recesses extend 1.5 mm past the opening. Use 0.10 mm layers for the flat sample and check the preview: coarser layers may round the seat back to 1.20 mm. Look for one flat shelf up to the surrounding rib. Insert a Choc V1 switch from the flat side with its clips facing the wider recesses. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out.
 
 If printing the full plate at an angle, repeat the sample at that angle with the same layer height and supports. Check the slicer's layer preview for unsupported overhangs or support material filling the step. Don't force the switch or scale the keyboard to correct the fit.
 
-For the [spacebar sample](spacebar-fit-test.stl), print flat with the wire channel up. The spacebars use a continuous thin seat, not the stepped pocket. Fit a switch and a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.25U keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
+For the [spacebar sample](spacebar-fit-test.stl), print flat with the wire channel up. The switch and stabilizers share a 1.10 mm seat. Only the separate wire channel is thinner, at 1.00 mm. Fit a switch and a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.25U keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
 
 The pitch measured along the plate is **18.50 mm along each row and 18.05 mm between rows**. A 16.50 × 16.50 mm CFX cap leaves a nominal 2.00 mm side gap and 1.55 mm front-to-back gap on a regular 1U grid. Projecting rectangular CFX skirts 1 mm above the seats gives about 1.97 mm at F/G and H/J, 1.89 mm at Y/U and **0.75 mm at T/Y**, the tightest pair.
 
