@@ -4,12 +4,12 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.8 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.51 |
-| Tray 1.6 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
+| Faceplate 1.10 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
+| Tray 1.8 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.2 |
 
-Use faceplate 1.8 with tray 1.6 and [PCB 2.1](../pcb/README.md). If you have faceplate 1.7, only the plate needs reprinting. The switch locations, screw seats and tray contacts haven't moved. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.10 and tray 1.8 together** with [PCB 2.2](../pcb/README.md). The Shift row now sits 0.5 mm closer to B on each side. The sockets and H3, H4 and H7 mounts moved with it, so don't mix these parts with earlier revisions. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -31,7 +31,7 @@ The 3MF files contain full-scale meshes in assembly coordinates. They don't incl
 
 - **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 210 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
 - **Choose orientation for the surfaces that matter.** If the tray fits flat, print it inside up so the PCB stops grow from the floor. Preview the overhangs, first-layer contact and support removal. A rear-edge-down print starts on small separated patches and needs good adhesion and lateral support, including under the posts. The plate's curved top and underside aren't flat bed faces.
-- Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. Faceplate 1.8 has 2.4 mm ribs and a 0.6 mm raised border, bringing the perimeter to 3.8 mm thick away from the port openings.
+- Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. The plate has 2.4 mm ribs and a 3.8 mm perimeter flange below the smooth top, except at the port openings.
 - Check for warping before assembly. The tray sits directly on a flat desk without feet. The rear rises under the USB port, but the front and the area beneath the battery should not rock.
 
 ## Hardware
@@ -49,7 +49,7 @@ The six screw bosses and five tall tips support the **faceplate**. The 38 shorte
 
 Most short posts serve one or two sockets. Check fit and flex especially where three sockets share a post: `1`, `2` and `Q` on the left, and right bracket, backslash and Enter on the right.
 
-The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.1. Recheck this clearance before using a rerouted board.
+The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.2. Recheck this clearance before using a rerouted board.
 
 Stops beside `0`, `O`, `P`, `L` and `J` surround the battery bay. **K is directly over the cell and has no local stop.** Never use the cell as backing.
 

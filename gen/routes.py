@@ -240,7 +240,7 @@ def trunks(c):
             xl = lanes[r]
             if r == 4:
                 # Leave room beside C's enlarged socket pad and outside the stabilizer window.
-                tx = -39.9 if zone == "L" else 40.35
+                tx = -39.4 if zone == "L" else 40.35
                 yb = geo.row_y(zone, 3) + 2.6
                 pts = [(tx, y), (tx, yb), (xl, yb + abs(xl - tx))]
             else:

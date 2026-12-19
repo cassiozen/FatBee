@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.6"
+TRAY_REV = "1.8"  # matching Shift row bosses and PCB stops
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -49,8 +49,8 @@ SHARED_LANDS = {
     ("SCLN", "QUOT"): (6.6, 3.45), ("BRT", "MOD"): (-1.05, -13.8),
     ("LSFT", "LCTL"): (-5.6, -13.6), ("Z", "LALT"): (-8.15, -13.2),
     ("X", "LCODE"): (-1.1, -13.65), ("M", "RCODE"): (1.2, -15.4),
-    ("COMM", "DOT"): (6.25, -10.6), ("SLSH", "LEFT"): (-4.2, -13.9),
-    ("UP", "DOWN"): (-4.3, -13.8), ("RSFT", "RGHT"): (4.3, -14.6),
+    ("COMM", "DOT"): (6.6, -11.5), ("SLSH", "LEFT"): (-4.2, -13.9),
+    ("UP", "DOWN"): (-4.3, -13.8), ("RSFT", "RGHT"): (4.8, -14.6),
 }
 SINGLE_LAND = (-5.5, -9.2)
 ALTERNATES = {
@@ -174,8 +174,10 @@ def battery_rail():
 
 
 def build(posts, stops):
-    # Vertical lip locates the plate; the curved ledge carries its flange.
-    seat = plate.skin(-25, plate.RIM).intersect(plate.perimeter(-LIP_GAP))
+    # The flange sits deeper than some PCB stops. Cut only the ledge,
+    # overlapping the empty cavity slightly to avoid coincident faces.
+    ring = plate.perimeter(-LIP_GAP).cut(plate.perimeter(LEDGE + 0.5))
+    seat = plate.skin(-25, plate.RIM).intersect(ring)
     pocket = cq.Workplane(obj=plate.perimeter(LEDGE, FLOOR))
     cavity = pocket.edges("<Z").fillet(ARCH["floor_radius"]).val().cut(soft_arc.inner_ramp(FLOOR))
     # Leave the columns in the pocket, so even those on the rising rear floor
@@ -228,9 +230,13 @@ def check_contacts(tray, posts):
             # Probe the annular shoulder outside the pilot and inside the seat reliefs.
             r = 1.24 if tapped else p["radius"] - 0.05
             xy.append((p["x"] + r*math.cos(t), p["y"] + r*math.sin(t)))
-    # Both side walls and the centre of the front ledge.
-    side = plate.HALF_WIDTH - 1.8
-    xy.extend([(-side, 0), (side, 0), (0, -60)])
+    # Sample the ledge on all four edges, away from the rear port openings.
+    for sign in (-1, 1):
+        xy.extend((sign*(plate.HALF_WIDTH - 1.8), y) for y in (-30, 0, 50))
+        for x in (18, 45, 110, 140):
+            xy.append((sign*x, -60 + x*math.tan(math.radians(layout.SPLAY))))
+            xy.append((sign*x, plate.REAR - 1.5 + (x-12)*math.tan(math.radians(plate.EDGE_ANGLE))))
+    xy.append((0, -60))
 
     base, tips = heights(upper, xy, from_below=True), heights(tray, xy)
     error = np.max(np.abs(base - tips))

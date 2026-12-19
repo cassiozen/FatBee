@@ -27,9 +27,8 @@ SEAT = 16.0
 CLIP_SPAN = 16.8                # widen only the middle of the two clip sides
 CLIP_LENGTH = 10.0
 PIN_RADIUS, CENTRE_RADIUS = 0.75, 3.0
-RIM = 3.2                       # bearing flange outside the PCB
+RIM = 3.8                       # flange depth below the continuous top; also sets tray ledge
 RIM_WIDTH = 3.4
-RIM_RAISE = 0.6                 # add stock above the ledge, not into the tray
 STAB_OFFSET = 12.0              # 24 mm centres, independent of keycap width
 STAB_WIDTH = 6.4
 STAB_HEIGHT = 6.8
@@ -117,10 +116,9 @@ def contact_reliefs():
 
 def blank():
     assert CONTACT < WEB <= layout.PLATE_TO_PCB - 0.4
-    plate = skin(-RIM_RAISE, RIM).intersect(perimeter())
-    inner = perimeter(RIM_WIDTH)
-    return plate.cut(skin(-RIM_RAISE - 1, 0).intersect(inner),
-                     skin(WEB, RIM + 1).intersect(inner), *contact_reliefs()).clean()
+    plate = skin(0, RIM).intersect(perimeter())
+    cavity = skin(WEB, RIM + 1).intersect(perimeter(RIM_WIDTH))
+    return plate.cut(cavity, *contact_reliefs()).clean()
 
 
 def rounded(w, h, bottom, top, radius=0.5, x=0, y=0):
@@ -359,12 +357,15 @@ def check_seats(mesh, features):
             probe(p + 1.30*radial + 2*n, -n, 2 + SCREW["countersink"]/2 - 1.30, f"{ref} countersink")
             if ref == "H3":
                 probe(p + SCREW["boss"]/2*radial - 4*n, n, 4-CONTACT, "H3 boss seat")
-    # Sample the straight parts of the side walls, just inside the outer edges.
+    # The rim must follow the same top surface as the field on all four edges.
     for v in (-32, 52):
         for s in (-1, 1):
-            height = 0.05*math.tan(ANGLE) + RIM_RAISE/math.cos(ANGLE)
-            probe((s*(HALF_WIDTH - 0.05), v, 2), (0, 0, -1), 2 - height, "raised rim")
+            for inset in (0.05, RIM_WIDTH - 0.2, RIM_WIDTH + 0.2):
+                height = inset*math.tan(ANGLE)
+                probe((s*(HALF_WIDTH - inset), v, 2), (0, 0, -1), 2 - height, "flush side rim")
         probe((0, v, RISE + 2), (0, 0, -1), 2, "crown")
+    for v in (-60, REAR - 1):
+        probe((0, v, RISE + 2), (0, 0, -1), 2, "flush end rim")
     rim_u = HALF_WIDTH - 2.3
     for u, depth in ((0, WEB), (60, WEB), (rim_u, RIM), (-rim_u, RIM)):
         x, z, angle = surface(u)
@@ -408,7 +409,7 @@ def export(body, features):
         assert part.is_volume and part.body_count == 1
         assert part.euler_number == 2 - 2 * (len(features) + len(geo.BOSS_HOLES))
         assert abs(part.volume / body.Volume() - 1) < 0.001
-        assert abs(part.bounds[1, 2] - RISE - RIM_RAISE) < 0.001
+        assert abs(part.bounds[1, 2] - RISE) < 0.001
         if suffix == ".3mf":
             check_seats(part, features)
     for name in ("6", "B"):
@@ -419,7 +420,7 @@ def export(body, features):
                 pitch_x=layout.PITCH_X, pitch_y=layout.PITCH_Y,
                 rise=RISE, flat_width=2*FLAT, blend_length=BLEND, radius=RADIUS,
                 wing_angle_deg=math.degrees(ANGLE), stock=WEB, clip=STOCK,
-                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=CLIP_LENGTH, rim_raise=RIM_RAISE,
+                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=CLIP_LENGTH,
                 rim=RIM, rim_width=RIM_WIDTH, rear_ports=dict(J1=USB, SW71=POWER_SLOT),
                 wire_relief=WIRE_RELIEF, stabilizer_pitch=2*STAB_OFFSET, openings=features,
                 screw=SCREW, mounts=[dict(ref=ref, centre=p.origin.toTuple(), normal=p.zDir.toTuple())

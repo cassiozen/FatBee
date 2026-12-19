@@ -170,7 +170,7 @@ LEFT_SHIFT = next(k for k in design.KEYS if k.name == "LSFT")
 BOSS_HOLES = {
     "H1": LD((-105.85, 21.10)), "H6": RD((105.85, 21.10)),
     "H3": LEFT_SHIFT.pt(-12.5, -0.5), "H8": RD((120.95, -33.03)),
-    "H4": LD((-46.45, -33.03)), "H7": RD((46.45, -33.03)),
+    "H4": LD((-45.95, -33.03)), "H7": RD((45.95, -33.03)),
 }
 PIN_HOLES = {
     "H2": LD((-46.55, row_y("L", 0) - layout.PITCH_Y/2)),
