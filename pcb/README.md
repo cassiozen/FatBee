@@ -1,10 +1,10 @@
-# FatBee PCB 2.3
+# FatBee PCB 2.4
 
 One thin board follows the curve of the [printed faceplate](../3d_print/README.md). It carries 69 Choc V1 hot-swap sockets, the nRF52840 controller, USB-C data and power, and a charger for a single protected LiPo cell. There's no separate controller board to plug in.
 
 **Prototype, not production tested.** 
 
-![Underside of PCB 2.3, USB connector at the top](../images/pcb-bottom.png)
+![Underside of PCB 2.4, USB connector at the top](../images/pcb-bottom.png)
 
 Viewed from underneath. Some parts, including the sockets, have no 3D model and appear as pads.
 
@@ -20,9 +20,9 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.13** with tray **1.8**. No socket spacers for this prototype. |
+| Matching prints | Faceplate **1.14** with tray **1.9**. No socket spacers for this prototype. |
 
-PCB 2.3 moves SW67–SW69 (Left, Down and Right) 0.50 mm inward so Down lines up with Up. The plate pitch remains 18.50 × 18.05 mm. The switch references, electrical matrix and mounting holes are unchanged from PCB 2.2, but the three sockets require the matching faceplate.
+PCB 2.4 moves SW16 (Fn), SW31 (Vol), SW45 (Brt) and SW59 (Mod) inward to taper the left column. Esc and the typing keys stay put. The plate pitch remains 18.50 × 18.05 mm. The switch references, electrical matrix and mounting holes are unchanged from PCB 2.3.
 
 Have the factory confirm it can handle this width at 0.6 mm, including temporary rails, fixturing and depanelization. The Gerber ZIP is all you need for bare boards. Switches, caps, stabilizers, fasteners and the cell are separate purchases.
 
@@ -32,7 +32,7 @@ Have the factory confirm it can handle this width at 0.6 mm, including temporary
 
 This is a **one-time static bend** of thin rigid FR-4, not a flex circuit. The two long slots flank the six central keys (6, T, Y, G, H and B). They stop 22 mm before the rear edge and turn outward above the spacebars. The short 7 mm slot below 6 is separate. All three have 1.10 mm channels and Ø2 mm circular ends, milled as part of the contours.
 
-Tray 1.8 positions the [PCB stops](../3d_print/README.md#pcb-support-and-switch-changes) around the new socket and via locations. They limit downward movement but don't clamp the PCB or protect a socket from a bent switch pin. Check the formed fit before closing the case.
+Tray 1.9 positions the [PCB stops](../3d_print/README.md#pcb-support-and-switch-changes) around the new socket and via locations. They limit downward movement but don't clamp the PCB or protect a socket from a bent switch pin. Check the formed fit before closing the case.
 
 ### Sockets and USB-C
 

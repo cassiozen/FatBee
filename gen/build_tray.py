@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.8"  # matching Shift row bosses and PCB stops
+TRAY_REV = "1.9"  # shared Fn/Vol and Brt/Mod stops follow the tapered column
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4

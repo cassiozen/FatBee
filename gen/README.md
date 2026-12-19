@@ -33,7 +33,9 @@ Unless `KICAD_CONFIG_HOME` is set, the build uses temporary library tables from 
 
 KLE coordinates are in key units with Y down. Here X points right, V points toward the USB port, and distances are in millimetres. Key 6 is at `(0, 30.646)`. The pitch **along the plate surface** is 18.50 mm along each row and 18.05 mm between rows. `layout.py` expands the original square KLE grid in each cluster's local X direction about `(0, 0)`. This preserves the splay, row heights, inner key angles and level 6/B spine. KLE's square-grid preview doesn't show the wider spacing.
 
-The KLE offsets move Y through backslash 1.20 mm left, Caps through F 0.60 mm right and J through Enter 0.60 mm left along their respective rows. Y has 3.2° yaw rather than 6.75°, so its move uses both local X and Y. H's relative Y offset cancels that adjustment to keep H fixed. Left Shift through V, N through right Shift and the three bottom arrows move inward by 0.50 mm (0.50 / 18.50 KLE units). B and the brightness key stay fixed. The arrow alignment check measures Up relative to Down in the right wing's local frame.
+The KLE offsets move Y through backslash 1.20 mm left, Caps through F 0.60 mm right and J through Enter 0.60 mm left along their respective rows. Y has 3.2° yaw rather than 6.75°, so its move uses both local X and Y. H's relative Y offset cancels that adjustment to keep H fixed. Left Shift through V, N through right Shift and the three bottom arrows move inward by 0.50 mm (0.50 / 18.50 KLE units). B stays fixed. The arrow alignment check measures Up relative to Down in the right wing's local frame.
+
+On PCB 2.4 the [left column](../images/layout.png) sits halfway between its previous position and the mirror of the right-hand keycap edges, accounting for key widths. Esc stays fixed. Fn, Vol, Brt and Mod move inward by 1.21, 0.94, 0.80 and 1.41 mm respectively along their rows. Each increase in the first KLE offset is subtracted from the gap before the typing block so the rest of that row stays put.
 
 Switch centres on the flat PCB are developed at a depth of 3.15 mm (2.85 mm assumed gap plus half the 0.6 mm board). Copying the plate's top-view X coordinates into KiCad would misalign the keys.
 
@@ -48,11 +50,11 @@ This is a generator for this 69-key design, not an arbitrary KLE converter. Chan
 5. `build_tray.py` uses that STEP and the faceplate to check support bores, screws, ports and socket envelopes. It probes the exported 3MF for the plate contacts and separate PCB stops. In `tray.json`, `pcb_rev` identifies the mounting pattern, `tray_rev` the print revision.
 6. `check_reliefs.py` checks the stops and screw necks against the KiCad back courtyards and the **actual Gerber ZIP**. It matches via centres to the plated drills and requires 1 mm from each support edge to the full via copper ring, even under solder mask. It checks the routed slots, circular ends, drills and continuous end bands with two cutter diameters. `battery_fit.py` checks a nominal cell, connector and lead envelope.
 
-Faceplate 1.13 uses a single 1.10 mm thickness (`STOCK`) across each recessed seat, including the switch clips, corners and stabilizer flanges. The pocket widens at the clips without changing depth. The separate spacebar wire channel leaves 1.00 mm (`WIRE_SKIN`). The plate and both fit samples use the same switch cutter. The 2.1 mm post contact depth (`CONTACT`) is independent of the 2.4 mm ribs (`WEB`). The 3.8 mm flange (`RIM`) extends down from the same curved top as the ribs. The tray uses that depth only at the ledge, clear of the PCB stops. H3, H4 and H7 follow the Shift row.
+Faceplate 1.14 uses a single 1.10 mm thickness (`STOCK`) across each recessed seat, including the switch clips, corners and stabilizer flanges. The pocket widens at the clips without changing depth. The separate spacebar wire channel leaves 1.00 mm (`WIRE_SKIN`). The plate and both fit samples use the same switch cutter. The 2.1 mm post contact depth (`CONTACT`) is independent of the 2.4 mm ribs (`WEB`). The 3.8 mm flange (`RIM`) extends down from the same curved top as the ribs. The tray uses that depth only at the ledge, clear of the PCB stops. H3, H4 and H7 follow the Shift row.
 
 If a switch or via moves, recheck `ALTERNATES`, `SHARED_LANDS` and `PIN_KEYS` in `build_tray.py`. Shared offsets are relative to the first key in each group. No socket's path to its assigned stop may cross a relief. The generator checks at least 12 mm between PCB stop centres and a socket-to-stop distance under 13 mm. Only `K` is exempt: the cell is directly underneath, so the nearest stop must be within 21 mm. These are layout limits, not a load test.
 
-Tray 1.8 centres the 40 × 34 mm bay on the reference pack at `(50.7, −1)`. The column and foot solids must clear the bay and its rail by at least 0.5 mm. The 9 mm rear opening is centred at X = 65.2, beside SW26 (`O`). `battery_fit.py` checks at least 1 mm of clearance around the swept lead envelope as it loops around SW12 (`0`) to J2.
+Tray 1.9 centres the 40 × 34 mm bay on the reference pack at `(50.7, −1)`. The column and foot solids must clear the bay and its rail by at least 0.5 mm. The 9 mm rear opening is centred at X = 65.2, beside SW26 (`O`). `battery_fit.py` checks at least 1 mm of clearance around the swept lead envelope as it loops around SW12 (`0`) to J2.
 
 The local seat and tray JSON, intermediate meshes, flat PCB STEP/DXF, assembly drawing and battery clearance model are build products, not separate designs. They are ignored by Git. The layout and assembly illustrations are static; refresh them separately if geometry changes. Timestamps and KiCad identifiers can differ between runs, so compare dimensions, netlists and manufacturing geometry rather than archive hashes alone.
 
@@ -68,7 +70,7 @@ The community model is not bundled. These are nominal clearance checks, not meas
 
 Use the stop's own **flat PCB X** after rotating the key-local offset, not the switch centre or world X. The 0.6 mm board's neutral radius is 206.608 mm. The first 10 mm on either side of the ridge are flat. Beyond that, divide the remaining developed distance by the neutral radius to get the tilt in radians, capped at the wing angle (5.463°). Left is negative, right positive.
 
-| Bearing on tray 1.8 | Flat X (mm) | Normal tilt at centre |
+| Bearing on tray 1.9 | Flat X (mm) | Normal tilt at centre |
 |---|---:|---:|
 | Left spacebar | −28.946 | −5.254° |
 | F / V | −26.874 | −4.680° |
