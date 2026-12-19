@@ -1,7 +1,7 @@
 """FatBee XZ section shared by the plate, board development and fit checks (mm)."""
 import math
 
-HALF_WIDTH = 149.3
+HALF_WIDTH = 152.8
 RISE = 12.7
 FLAT = 10.0                     # level half-spine
 BLEND = 20.0                    # arc length at the plate top, not the PCB

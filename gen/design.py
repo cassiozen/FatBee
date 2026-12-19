@@ -8,9 +8,9 @@ from collections import OrderedDict
 import layout
 
 NS = uuid.UUID("6f2c1d0e-fa7b-4bee-9000-000000000000")
-REV, DATE = "1.10", "2026-12-16"
-PLATE_REV = "1.5"  # 2.25U spacebars and revised bottom-row switch centres
-MOUNT_REV = "1.2"  # pcb_rev in the plate/tray metadata identifies the mounting pattern
+REV, DATE = "2.1", "2026-12-19"
+PLATE_REV = "1.8"  # thicker ribs, raised perimeter and wider clip pockets
+MOUNT_REV = "2.1"  # H5 and H10 follow the shifted right-hand row
 
 
 def sym_uuid(ref):

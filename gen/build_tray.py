@@ -22,17 +22,17 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.4"                  # the through-post pattern still matches MOUNT_REV
+TRAY_REV = "1.6"
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
 LEDGE = 2.7
 LIP_GAP = 0.4
 WALL_OFFSET = 2.2                 # outside of tray from the plate edge, both sides
-PIN = 0.75                        # 1.5 diameter in the 2.2 clearance holes
-# Centre the narrower bay on the reference cell. Its lead exits to the right of O.
-BATTERY = dict(centre=[49.5, -1], inside=[40, 34], max_pack=[36, 30, 5], tape=0.5,
-               rail=1.4, height=2, exit_x=64, exit_width=9, underside_allowance=3.5)
+PIN = plate.PIN_RADIUS            # 1.5 diameter in the 2.2 clearance holes
+# Keep the bay between the J and L stops. Its lead exits to the right of O.
+BATTERY = dict(centre=[50.7, -1], inside=[40, 34], max_pack=[36, 30, 5], tape=0.5,
+               rail=1.4, height=2, exit_x=65.2, exit_width=9, underside_allowance=3.5)
 PCB_GAP = 0.25                    # axial travel before a stop bears, NOT a press fit
 PCB_DEPTH = layout.PLATE_TO_PCB + layout.PCB_T
 
@@ -40,10 +40,10 @@ PCB_DEPTH = layout.PLATE_TO_PCB + layout.PCB_T
 # the shared lands between rows, staying on one side of each routed relief.
 SHARED_LANDS = {
     ("GRV", "TAB"): (-0.1, -13.55), ("1", "2", "Q"): (5.55, -11.15),
-    ("3", "E"): (1.4, -13.75), ("8", "I"): (-5.35, -12.85),
+    ("3", "E"): (1.4, -13.75), ("8", "I"): (-6, -12.85),
     ("MINS", "LBRC"): (-0.3, -13.6), ("EQL", "BSPC"): (8.8, -4.7),
     ("FN", "VOL"): (-2.15, -13.85), ("W", "S"): (-2, -13.55),
-    ("T", "G"): (-1, -14.4), ("Y", "H"): (-1.9, -13.8),
+    ("T", "G"): (-1, -14.4), ("Y", "H"): (-1.5, -13.55),
     ("RBRC", "BSLS", "ENT"): (5.6, -11.2), ("CAPS", "A"): (8.85, -4.6),
     ("D", "C"): (3.15, -13.5), ("F", "V"): (3.4, -13.3),
     ("SCLN", "QUOT"): (6.6, 3.45), ("BRT", "MOD"): (-1.05, -13.8),
@@ -59,7 +59,7 @@ ALTERNATES = {
     # 0 sits inside the wire loop, O beside its exit, P and L outboard of
     # the rail. J moves along the bend toward K without overhanging the cell.
     "0": (-6.624, 5.919), "O": (-3.365, 2.629), "P": (-4.267, -11.585),
-    "L": (9.614, -9.129), "J": (-3.777, -10.858),
+    "L": (9.82, -8.8), "J": (-3.45, -10.9),
 }
 PIN_KEYS = {"H2": "4", "H5": "9", "H9": "R", "H10": "U"}
 OVER_BATTERY = {"K"}  # no local stop above the cell
@@ -100,7 +100,7 @@ def pcb_stops():
     # The existing vertical pins continue through the centres of these
     # shoulders to the plate. Leave the screw necks narrow beside the sockets.
     for ref, flat in geo.PIN_HOLES.items():
-        # H9 has only a 1.01 mm web to the seam.
+        # H9 has the narrowest web to the seam.
         radius, foot = (1.65, 3.1) if ref == "H9" else (1.8, 3.8)
         stops[ref] = bearing(flat, (PIN_KEYS[ref],), radius, foot)
     stops["centre"] = bearing(geo.CENTRE_POST, (), 5.6, 6.6)
@@ -135,9 +135,9 @@ def supports(stops):
         posts.append(dict(ref=ref, flat=[x, y], x=centre[0], y=y, radius=PIN,
                           shoulder=stops[ref]["centre"][2]))
     x, y = geo.CENTRE_POST
-    posts.append(dict(ref="centre", x=x, y=y, radius=3.0, shoulder=stops["centre"]["centre"][2]))
+    posts.append(dict(ref="centre", x=x, y=y, radius=plate.CENTRE_RADIUS, shoulder=stops["centre"]["centre"][2]))
     for ref, frame in plate.screw_frames():
-        tip = frame.origin - plate.WEB * frame.zDir
+        tip = frame.origin - plate.CONTACT * frame.zDir
         posts.append(dict(ref=ref, flat=geo.BOSS_HOLES[ref], x=tip.x, y=tip.y,
                           radius=plate.SCREW["boss"]/2, normal=frame.zDir.toTuple(),
                           contact_z=tip.z))
@@ -151,12 +151,12 @@ def boss(frame):
     bottom = (frame.origin.z - FLOOR + 1) / frame.zDir.z
     # Keep the full socket depth clear, especially at H8 beside right Shift.
     flare = PCB_DEPTH + BATTERY["underside_allowance"] + 0.5
-    end = plate.WEB + screw["pilot_depth"]
+    end = plate.CONTACT + screw["pilot_depth"]
     assert bottom > end + 1.5 and end > screw["length"] + 0.5 and flare < end
-    stem = cq.Solid.makeCylinder(neck, flare - plate.WEB, (0, 0, -flare))
+    stem = cq.Solid.makeCylinder(neck, flare - plate.CONTACT, (0, 0, -flare))
     root = cq.Solid.makeCone(3.6, neck, bottom - flare, (0, 0, -bottom))
     pilot = cq.Solid.makeCylinder(screw["pilot"]/2, screw["pilot_depth"] + 1, (0, 0, -end))
-    lead = cq.Solid.makeCone(screw["pilot"]/2, 1.0, 0.375, (0, 0, -plate.WEB-0.375))
+    lead = cq.Solid.makeCone(screw["pilot"]/2, 1.0, 0.375, (0, 0, -plate.CONTACT-0.375))
     return root.fuse(stem).cut(pilot, lead).clean().moved(frame.location)
 
 
@@ -205,7 +205,7 @@ def build(posts, stops):
             continue
         x, y, z = p["x"], p["y"], p["shoulder"]
         ends.append(cq.Solid.makeCylinder(p["radius"], 5, (x, y, z - 0.5)))
-    tips = cq.Compound.makeCompound(ends).intersect(plate.skin(plate.WEB, 15))
+    tips = cq.Compound.makeCompound(ends).intersect(plate.skin(plate.CONTACT, 15))
     assert len(tips.Solids()) == len(ends)
     mounts = [boss(frame) for _, frame in plate.screw_frames()]
     tray = tray.fuse(*tips.Solids(), *mounts, rail).clean()
@@ -229,7 +229,8 @@ def check_contacts(tray, posts):
             r = 1.24 if tapped else p["radius"] - 0.05
             xy.append((p["x"] + r*math.cos(t), p["y"] + r*math.sin(t)))
     # Both side walls and the centre of the front ledge.
-    xy.extend([(-147.5, 0), (147.5, 0), (0, -60)])
+    side = plate.HALF_WIDTH - 1.8
+    xy.extend([(-side, 0), (side, 0), (0, -60)])
 
     base, tips = heights(upper, xy, from_below=True), heights(tray, xy)
     error = np.max(np.abs(base - tips))
@@ -362,7 +363,7 @@ def check_palm(mesh):
     deviation = np.max(np.abs(sections-line))
     assert deviation < 0.04, f"palm section bows by {deviation:.3f} mm"
     shoulder = heights(mesh, [(-80, -66), (80, -66)]) - BOTTOM
-    assert np.allclose(shoulder, 16.64, atol=0.06), shoulder
+    assert np.allclose(shoulder, 16.78, atol=0.06), shoulder
     assert abs(mesh.extents[2] - 24.01) < 0.04, mesh.extents
 
     x, front = check_palm_outline(mesh)
@@ -470,7 +471,7 @@ def check_bores(posts):
             if p["ref"] in geo.BOSS_HOLES:
                 # The screw bosses are coaxial to their bores. During vertical insertion
                 # the end of a boss sweeps laterally until it clears the board.
-                r = p["radius"] + (layout.PLATE_TO_PCB + layout.PCB_T - plate.WEB)*math.tan(plate.ANGLE) + 0.2
+                r = p["radius"] + (layout.PLATE_TO_PCB + layout.PCB_T - plate.CONTACT)*math.tan(plate.ANGLE) + 0.2
                 bore = geo.BOSS_BORE
             else:
                 r = PIN / math.cos(plate.ANGLE) + layout.PCB_T/2 * math.tan(plate.ANGLE) + 0.2
@@ -523,7 +524,7 @@ def check_hardware(tray, upper):
     screw = plate.SCREW
     for ref, frame in plate.screw_frames():
         # Check the exported pilot and its closed end, not the nominal cutter alone.
-        end = plate.WEB + screw["pilot_depth"]
+        end = plate.CONTACT + screw["pilot_depth"]
         probe = cq.Solid.makeCylinder(screw["pilot"]/2 - 0.01, end, (0, 0, -end+0.01))
         assert tray.intersect(probe.moved(frame.location)).Volume() < 1e-6, ref
         assert tray.isInside(frame.toWorldCoords((0, 0, -end-0.2))), ref

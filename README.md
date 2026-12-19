@@ -37,6 +37,7 @@ A slightly wider B key bridges the two halves of FatBee, making room for the spl
 | Feature | Details |
 |---|---|
 | Compact Layout | 69 keys, with a five-key function cluster on the left instead of a full function row |
+| Key pitch | 18.50 mm along each row, 18.05 mm between rows, measured on the curved plate |
 | Low-profile Switches | Kailh Choc V1, hot-swappable |
 | Connectivity | USB-C and Bluetooth Low Energy |
 | Battery | Protected single-cell LiPo, onboard USB charging |
@@ -44,7 +45,7 @@ A slightly wider B key bridges the two halves of FatBee, making room for the spl
 
 ## Building your own
 
-1. [Print the case and test the fit](3d_print/README.md). Try the small spacebar sample before printing the two full-size parts.
+1. [Print the case and test the fit](3d_print/README.md). Try the switch clip and spacebar samples before printing the two full-size parts.
 2. [Plan the first flash](pcb/README.md#first-flash) before closing the case. A blank module needs an SWD programmer. USB updates require a compatible bootloader.
 3. [Assemble the keyboard](3d_print/README.md#assembly). The plate screws into the tray, not into the thin PCB.
 
