@@ -105,9 +105,9 @@ def relief_paths():
             (-20.38, 6.36), (-20.05, -5.1), (-21.55, -7.7),
             (-21.55, -13.45), (-13.9, -14.85), (-10.65, -14.85),
             (-10.65, -31.6), (-10.34, -34.55)]
-    # Pull the elbow inboard of U's outer socket land.
+    # Follow U inward to clear its outer socket land.
     right = [(10, STOP_Y), (10, 30.9), (7.8, 28.7), (7.8, 22.14),
-             (16.3, 22.14), (16.3, 13.2), (13.95, 10.66), (13.95, 5.2),
+             (16.05, 22.14), (16.05, 13.2), (13.70, 10.66), (13.70, 5.2),
              (18.3, 1.1), (18.3, -5.8), (17.4, -8.3), (17.4, -14.25),
              (13.7, -14.85), (9.9, -14.85), (9.9, -31.5), (10.34, -34.55)]
     # Change direction inside the clip windows. Leave all four stem
@@ -175,7 +175,8 @@ BOSS_HOLES = {
 PIN_HOLES = {
     "H2": LD((-46.55, row_y("L", 0) - layout.PITCH_Y/2)),
     "H5": RD((49.15, 20.61)),
-    "H9": LD((-24.6, row_y("L", 1) - layout.PITCH_Y/2)),
+    # Clear R's socket while retaining the web at the left slot elbow.
+    "H9": LD((-24.3, row_y("L", 1) - layout.PITCH_Y/2)),
     "H10": RD((20.6, row_y("R", 1) - layout.PITCH_Y/2)),
 }
 DRILLED_SUPPORTS = {**BOSS_HOLES, **PIN_HOLES}

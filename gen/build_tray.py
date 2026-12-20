@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.9"  # revised palm rest and faceplate-matched rear lift
+TRAY_REV = "1.10"  # PCB stops and H9 follow the tighter Q and home rows
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -95,7 +95,9 @@ def pcb_stops():
     singles = {(k.name,): ALTERNATES.get(k.name, SINGLE_LAND) for k in design.KEYS if k.name not in assigned}
     for names, (dx, dy) in (SHARED_LANDS | singles).items():
         k = routes.KEY[names[0]]
-        stops[f"SW{k.ref}"] = bearing(k.pt(dx, dy), names, 1.85, 2.8)
+        # Narrow just the flares beside the battery rail, not the bearing faces.
+        foot = 2.55 if k.name in ("P", "L") else 2.8
+        stops[f"SW{k.ref}"] = bearing(k.pt(dx, dy), names, 1.85, foot)
 
     # The existing vertical pins continue through the centres of these
     # shoulders to the plate. Leave the screw necks narrow beside the sockets.
