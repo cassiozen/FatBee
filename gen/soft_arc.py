@@ -1,4 +1,4 @@
-"""B2 exterior: split-aligned palm rest, flat base and rear-only arch.
+"""B2 exterior: split-aligned palm rest, flat base and plate-matched rear lift.
 
 Each surface is a clamped cubic B-spline. Adjacent patches share their
 boundary control points, so the shell sews without a mesh-to-STEP conversion.
@@ -20,7 +20,7 @@ import layout
 PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=2.6, nose_height=7.0,
             side_inset=3.2, corner_radius=24, centre_radius=90)
 SPLAY = math.radians(layout.SPLAY)
-ARCH = dict(start_y=20, end_y=56, half_width=92, rise=10.0, floor_extra=0.65,
+ARCH = dict(start_y=20, end_y=56, rise=8.0, landing=20.0, floor_extra=0.65,
             base_bevel=0.8, floor_radius=1.6)
 
 
@@ -52,11 +52,16 @@ def _ease(x):
 
 
 def lift(x, y, inner=False):
-    """The battery rail ends at Y=17.4; the floor stays flat until past it."""
+    """Offset the faceplate vertically, blending each straight wing into the desk."""
     a = ARCH
-    height = a["rise"] + (a["floor_extra"] if inner else 0)
-    across = np.maximum(1-(x/a["half_width"])**2, 0)**3
-    return height * across * _ease((y-a["start_y"])/(a["end_y"]-a["start_y"]))
+    height = _tent(x) - plate.RISE + a["rise"]
+    # A quadratic joins the wing and desk tangentially over the landing width.
+    h = a["landing"] * math.tan(plate.ANGLE) / 2
+    height = np.where(height >= h, height, np.maximum(height+h, 0)**2 / (4*h))
+    if inner:
+        height *= 1 + a["floor_extra"]/a["rise"]
+    # The battery rail ends at Y=17.4; the floor stays flat until past it.
+    return height * _ease((y-a["start_y"])/(a["end_y"]-a["start_y"]))
 
 
 def _tent(x):
@@ -231,7 +236,7 @@ def blank(half_width, bottom):
 
 def inner_ramp(floor):
     """Reserve material above the rising underside when cutting the pocket."""
-    x = np.linspace(-106, 106, 49)
+    x = np.linspace(-120, 120, 61)
     top = _face(_grid(x, ARCH["start_y"], 76, 29,
                       lambda x, y: floor - .05 + lift(x, y, inner=True)))
     return cq.Shape.cast(BRepPrimAPI_MakePrism(top.wrapped, gp_Vec(0, 0, -20)).Shape())

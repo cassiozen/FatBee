@@ -7,8 +7,6 @@
 Run from the project root after build_tray.py. All shapes except the tray
 are clearance envelopes, not vendor models or parts to manufacture.
 """
-import math
-
 import cadquery as cq
 
 import build_plate as plate
@@ -24,27 +22,27 @@ WIRE_RADIUS = 1.5  # clearance envelope for the insulated pair, not one conducto
 
 
 def lead_path(z, connector):
-    """Route out of the rear gap, loop on the floor, rise into side-entry J2."""
+    """Rise out of the rear gap, then loop parallel to the PCB into J2."""
     x = CENTRE[0] + SIZE[0]/2 - WIRE_RADIUS  # leave at the pack's rear-right corner
     y = CENTRE[1] + SIZE[1]/2
-    radius = 8
     turn_y = 30.5
     loop_x = 77
     end = connector.toWorldCoords((0, 5.4, 9.4))
     loop_radius = (end.y - turn_y)/2
-    assert loop_radius >= radius
+    assert loop_radius >= 8
     a = cq.Vector(x, y, z)
-    b = cq.Vector(x, turn_y-radius, z)
-    c = cq.Vector(x+radius, turn_y, z)
-    d = cq.Vector(loop_x, turn_y, z)
-    e = cq.Vector(loop_x, end.y, z)
-    k = radius/math.sqrt(2)
+    b = cq.Vector(x, 21, z)
+    # Extend the plug axis out to the turn so the return clears the raised
+    # floor without entering the socket allowance on the tilted wing.
+    outward = connector.zDir
+    e = end + outward*((loop_x-end.x)/outward.x)
+    d = cq.Vector(loop_x, turn_y, e.z)
+    mid = (d+e)*0.5 + outward*loop_radius
     return cq.Wire.assembleEdges([
         cq.Edge.makeLine(a, b),
-        cq.Edge.makeThreePointArc(b, (c.x-k, b.y+k, z), c),
-        cq.Edge.makeLine(c, d),
-        cq.Edge.makeThreePointArc(d, (loop_x+loop_radius, turn_y+loop_radius, z), e),
-        cq.Edge.makeBezier([e, e-cq.Vector(8, 0, 0), end+connector.zDir*7, end]),
+        cq.Edge.makeBezier([b, b+cq.Vector(0, 5, 0), d-outward*5, d]),
+        cq.Edge.makeThreePointArc(d, mid, e),
+        cq.Edge.makeLine(e, end),
     ])
 
 

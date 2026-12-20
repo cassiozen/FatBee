@@ -11,7 +11,7 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 Use **faceplate 1.13 and tray 1.9** with [PCB 2.3](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
-Tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1 mm farther out on each side, and the front edge is 0.8 mm thicker. Tray 1.8 still fits the same faceplate and PCB.
+Tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1 mm farther out on each side, and the front edge is 0.8 mm thicker. At the rear, the underside follows the faceplate with 8 mm of lift under USB-C, then blends into the flat outer feet. Tray 1.8 still fits the same faceplate and PCB.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -64,7 +64,7 @@ The reference pack is the [Adafruit 1578](https://www.adafruit.com/product/1578)
 ![Battery location and lead path through the rear gap of the bay](../images/battery.png)
 
 1. With USB and the cell disconnected, centre the reference pack flat in the **40 × 34 mm** bay. With the rear ports at the top, leave 2 mm on each side and 2.5 mm front and rear. Use removable battery adhesive up to 0.5 mm thick. Don't clamp or compress the cell.
-2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Loop around the right of the `0` stop (SW12) and approach J2 from the right. Keep the leads low, clear of the posts, solder joints and charger. The model uses about 80 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
+2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Let them rise with the tray floor as they loop around the right of the `0` stop (SW12). Approach J2 from the right, parallel to the PCB. Keep clear of the posts, solder joints and charger. The model uses about 79 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
 3. **Check polarity with a meter before connecting.** J2 pin 1 (`+`, toward the rear) is battery positive; pin 2 is ground. Keyed JST-PH plugs are sold wired both ways. Don't connect a reversed or uncertain pack.
 
 For a substitute, stay within **36 × 30 × 5 mm** including protection and wrap. Wider packs that fit tray 1.3 may not fit this tray. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.30 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
