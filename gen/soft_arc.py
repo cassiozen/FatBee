@@ -17,8 +17,8 @@ from OCP.gp import gp_Pnt, gp_Vec
 import build_plate as plate
 import layout
 
-PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=2.6, nose_height=7.0,
-            side_inset=3.2, corner_radius=24, centre_radius=90)
+PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=2.6, nose_height=7.6,
+            side_inset=2.4, corner_radius=24, centre_radius=90)
 SPLAY = math.radians(layout.SPLAY)
 ARCH = dict(start_y=20, end_y=56, rise=8.0, landing=20.0, floor_extra=0.65,
             base_bevel=0.8, floor_radius=1.6)

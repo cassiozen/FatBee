@@ -5,13 +5,13 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
 | Faceplate 1.13 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
-| Tray 1.9 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.02 |
+| Tray 1.9 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.04 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
 Use **faceplate 1.13 and tray 1.9** with [PCB 2.3](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
-Tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1 mm farther out on each side, and the front edge is 0.8 mm thicker. At the rear, the underside follows the faceplate with 8 mm of lift under USB-C, then blends into the flat outer feet. Tray 1.8 still fits the same faceplate and PCB.
+Compared with tray 1.8, tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1.8 mm farther out on each side, and the front edge is 1.4 mm thicker. At the rear, the underside follows the faceplate with 8 mm of lift under USB-C, then blends into the flat outer feet. Tray 1.8 still fits the same faceplate and PCB.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 

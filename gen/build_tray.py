@@ -377,8 +377,8 @@ def check_palm(mesh):
     deviation = np.max(np.abs(sections-line))
     assert deviation < 0.04, f"palm section bows by {deviation:.3f} mm"
     shoulder = heights(mesh, [(-80, -66), (80, -66)]) - BOTTOM
-    assert np.allclose(shoulder, 17.22, atol=0.06), shoulder
-    assert np.allclose(mesh.extents, (310, 211.72, 24.02), atol=0.04), mesh.extents
+    assert np.allclose(shoulder, 17.30, atol=0.06), shoulder
+    assert np.allclose(mesh.extents, (310, 211.72, 24.04), atol=0.04), mesh.extents
 
     x, front = check_palm_outline(mesh)
     lip = np.array([(u, y+d) for u, y in zip(x, front) for d in (15, 8, 4, 1, 0.1)])
@@ -390,8 +390,8 @@ def check_palm(mesh):
     straight = abs(x) <= 120
     nose = 2*z[straight, 2] - z[straight, 1]
     assert np.allclose(nose, PALM["nose_height"], atol=0.06), nose
-    assert np.all(z[:, -1] > 4.3)
-    assert np.max(z[straight, -1]) < 5.8
+    assert np.all(z[:, -1] > 4.9)
+    assert np.allclose(z[straight, -1], 6.0, atol=0.2), z[straight, -1]
     print(f"Palm: {layout.SPLAY}° V, {PALM['side_inset']} mm side inset, {shoulder.mean():.2f} mm at hands, "
           f"{deviation:.3f} mm max bow, {len(lip)} desk contacts")
 

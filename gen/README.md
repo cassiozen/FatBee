@@ -52,7 +52,7 @@ Faceplate 1.13 uses a single 1.10 mm thickness (`STOCK`) across each recessed se
 
 If a switch or via moves, recheck `ALTERNATES`, `SHARED_LANDS` and `PIN_KEYS` in `build_tray.py`. Shared offsets are relative to the first key in each group. No socket's path to its assigned stop may cross a relief. The generator checks at least 12 mm between PCB stop centres and a socket-to-stop distance under 13 mm. Only `K` is exempt: the cell is directly underneath, so the nearest stop must be within 21 mm. These are layout limits, not a load test.
 
-Tray 1.9 moves both `PALM` boundaries in `soft_arc.py` 2 mm towards the typist, preserving the 74.8 mm centre depth. `side_inset` is 3.2 mm per side at the corner tangency. `nose_height` is the 7 mm height above the desk before rounding the top edge, not the height of the vertical wall.
+Tray 1.9 moves both `PALM` boundaries in `soft_arc.py` 2 mm towards the typist, preserving the 74.8 mm centre depth. `side_inset` is 2.4 mm per side at the corner tangency. `nose_height` is the 7.6 mm height above the desk before rounding the top edge, not the height of the vertical wall.
 
 The rear underside follows the faceplate's flat centre, curved transitions and straight wings at a vertical offset of 14.6 mm. `ARCH["rise"]` sets the centre lift (8 mm). Each wing blends into the desk over a 20 mm landing. The lift starts behind the battery rail at Y = 20 and reaches full height at Y = 56. `build_tray.py` compares the exported meshes along the rear rim, before the landings.
 
