@@ -5,13 +5,13 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
 | Faceplate 1.14 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
-| Tray 1.10 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.04 |
+| Tray 1.11 | [3MF](tray.3mf) | [STEP](tray.step) | 315 × 211.72 × 24.16 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.14 and tray 1.10** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.14 and tray 1.11** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
-The Q and home rows sit closer to T, Y, G and H. Tray 1.10 moves the PCB stops and H9 locating pin to match the new sockets. It retains tray 1.9's palm rest and rear profile, with 8 mm of lift under USB-C blending into the flat outer feet.
+Tray 1.11 widens the tray and palm rest by 2.5 mm on each side. The side margins extend 4.7 mm beyond the faceplate. The palm rest retains 40% of the tenting at the front edge (2.19° per wing). The palm rest depth, side taper and 8 mm rear lift are unchanged. Tray 1.10 fits the same faceplate and PCB.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 

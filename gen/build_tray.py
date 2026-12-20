@@ -22,13 +22,13 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.10"  # PCB stops and H9 follow the tighter Q and home rows
+TRAY_REV = "1.11"  # 2.5 mm wider per side, same plate and PCB as tray 1.10
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
 LEDGE = 2.7
 LIP_GAP = 0.4
-WALL_OFFSET = 2.2                 # outside of tray from the plate edge, both sides
+HALF_WIDTH = plate.HALF_WIDTH + 4.7  # side margin only; rear offset stays fixed
 PIN = plate.PIN_RADIUS            # 1.5 diameter in the 2.2 clearance holes
 # Keep the bay between the J and L stops. Its lead exits to the right of O.
 BATTERY = dict(centre=[50.7, -1], inside=[40, 34], max_pack=[36, 30, 5], tape=0.5,
@@ -197,7 +197,7 @@ def build(posts, stops):
     assert gap >= 0.5, f"column to battery bay: {gap:.3f} mm"
     print(f"PCB stops: {gap:.2f} mm minimum clearance to battery bay and rail")
     cavity = cavity.cut(*columns)
-    tray = soft_arc.blank(plate.HALF_WIDTH + WALL_OFFSET, BOTTOM).cut(cavity, seat)
+    tray = soft_arc.blank(HALF_WIDTH, BOTTOM).cut(cavity, seat)
     tray = tray.cut(*plate.rear_passages()).clean()
     # Reach reset and the four SWD pads without separating the plate and PCB.
     for ref, diameter in (("SW70", 5), ("J3", 10)):
@@ -220,7 +220,7 @@ def build(posts, stops):
 def check_contacts(tray, posts):
     """Probe centre and perimeter of each tip against both meshes in assembly coordinates."""
     upper = trimesh.load_mesh(OUT / (plate.NAME + ".3mf"))
-    for mesh, half in ((upper, plate.HALF_WIDTH), (tray, plate.HALF_WIDTH + WALL_OFFSET)):
+    for mesh, half in ((upper, plate.HALF_WIDTH), (tray, HALF_WIDTH)):
         assert np.allclose(mesh.bounds[:, 0], [-half, half], atol=0.005, rtol=0), mesh.bounds
     xy, indices = [], {}
     for p in posts:
@@ -347,15 +347,14 @@ def check_palm_outline(mesh):
 
     # The sides leave the straight deck parallel to it, then ease into the
     # corner. Check the actual run, both end slopes and absence of a bulge.
-    half = plate.HALF_WIDTH + WALL_OFFSET
-    corner_y = soft_arc._front_contour(half, 0)[1][-1]
+    corner_y = soft_arc._front_contour(HALF_WIDTH, 0)[1][-1]
     y = np.linspace(-52, corner_y, 11)
     sides = []
     for s in (-1, 1):
         origins = np.column_stack((np.full(len(y), 170*s), y, np.full(len(y), BOTTOM+2)))
         width = s*first_hits(mesh, origins, (-s, 0, 0))[:, 0]
-        assert abs(width[0]-half) < 0.02
-        assert abs(half-width[-1]-PALM["side_inset"]) < 0.03
+        assert abs(width[0]-HALF_WIDTH) < 0.02
+        assert abs(HALF_WIDTH-width[-1]-PALM["side_inset"]) < 0.03
         slopes = np.diff(width)/np.diff(y)
         assert np.all((slopes >= 0) & (slopes < slope+0.01)), slopes
         assert slopes[0] < 0.02 and abs(slopes[-1]-slope) < 0.01, slopes
@@ -379,8 +378,8 @@ def check_palm(mesh):
     deviation = np.max(np.abs(sections-line))
     assert deviation < 0.04, f"palm section bows by {deviation:.3f} mm"
     shoulder = heights(mesh, [(-80, -66), (80, -66)]) - BOTTOM
-    assert np.allclose(shoulder, 17.30, atol=0.06), shoulder
-    assert np.allclose(mesh.extents, (310, 211.72, 24.04), atol=0.04), mesh.extents
+    assert np.allclose(shoulder, 17.66, atol=0.06), shoulder
+    assert np.allclose(mesh.extents, (315, 211.72, 24.16), atol=0.04), mesh.extents
 
     x, front = check_palm_outline(mesh)
     lip = np.array([(u, y+d) for u, y in zip(x, front) for d in (15, 8, 4, 1, 0.1)])
@@ -391,11 +390,17 @@ def check_palm(mesh):
     # The 0.1 mm probe instead measures the lip below the roundover.
     straight = abs(x) <= 120
     nose = 2*z[straight, 2] - z[straight, 1]
-    assert np.allclose(nose, PALM["nose_height"], atol=0.06), nose
+    expected = PALM["nose_height"] + PALM["nose_tent"]*soft_arc._tent(x[straight])
+    assert np.allclose(nose, expected, atol=0.06), nose
     assert np.all(z[:, -1] > 4.9)
-    assert np.allclose(z[straight, -1], 6.0, atol=0.2), z[straight, -1]
+    assert np.allclose(nose - z[straight, -1], 1.6, atol=0.2), z[straight, -1]
+    # Measure the front tilt along the straight wing, outside the spine blend.
+    wing = x[straight] >= 32
+    tilt = math.degrees(math.atan(-np.polyfit(x[straight][wing], nose[wing], 1)[0]))
+    target_tilt = math.degrees(math.atan(PALM["nose_tent"]*math.tan(plate.ANGLE)))
+    assert abs(tilt - target_tilt) < 0.03, tilt
     print(f"Palm: {layout.SPLAY}° V, {PALM['side_inset']} mm side inset, {shoulder.mean():.2f} mm at hands, "
-          f"{deviation:.3f} mm max bow, {len(lip)} desk contacts")
+          f"{tilt:.2f}° front tilt, {deviation:.3f} mm max bow, {len(lip)} desk contacts")
 
 
 def check_arch(mesh):
@@ -441,9 +446,9 @@ def check_perimeter(mesh):
     probes = []
     for s in (-1, 1):
         for y in (-38, -10, 20, 54):
-            probes.extend((s*(plate.HALF_WIDTH+WALL_OFFSET-d), y) for d in offsets)
+            probes.extend((s*(HALF_WIDTH-d), y) for d in offsets)
         for x in (100, 120, 140):
-            rear = plate.REAR + WALL_OFFSET + (x-12)*math.tan(slope)
+            rear = plate.REAR + soft_arc.REAR_OFFSET + (x-12)*math.tan(slope)
             probes.extend((s*x, rear-d) for d in offsets)
     gap = heights(mesh, probes, True) - BOTTOM - soft_arc.lift(*np.asarray(probes).T)
     gap = gap.reshape(-1, len(offsets))
