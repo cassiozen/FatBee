@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.8"  # matching Shift row bosses and PCB stops
+TRAY_REV = "1.9"  # revised palm rest and faceplate-matched rear lift
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -241,6 +241,14 @@ def check_contacts(tray, posts):
     base, tips = heights(upper, xy, from_below=True), heights(tray, xy)
     error = np.max(np.abs(base - tips))
     assert error < 0.025, f"contact mismatch: {error:.3f} mm"
+    # Compare the two exported surfaces along the rear rim, from the flat
+    # spine through the bend and straight wings to just before the landing.
+    xs = np.arange(-92, 93, 2)
+    rear = plate.REAR - 1.5 + np.maximum(0, np.abs(xs)-12)*math.tan(math.radians(plate.EDGE_ANGLE))
+    rim = np.column_stack((xs, rear))
+    section = heights(upper, rim) - heights(tray, rim, True)
+    assert np.allclose(section, 14.6, atol=0.04), section
+    print(f"Rear profile: {section.min():.3f}–{section.max():.3f} mm from plate to underside")
     for p in posts:
         if p["ref"] in indices:
             p["contact_z"] = float(base[indices[p["ref"]]])
@@ -369,23 +377,29 @@ def check_palm(mesh):
     deviation = np.max(np.abs(sections-line))
     assert deviation < 0.04, f"palm section bows by {deviation:.3f} mm"
     shoulder = heights(mesh, [(-80, -66), (80, -66)]) - BOTTOM
-    assert np.allclose(shoulder, 16.78, atol=0.06), shoulder
-    assert abs(mesh.extents[2] - 24.01) < 0.04, mesh.extents
+    assert np.allclose(shoulder, 17.22, atol=0.06), shoulder
+    assert np.allclose(mesh.extents, (310, 211.72, 24.02), atol=0.04), mesh.extents
 
     x, front = check_palm_outline(mesh)
     lip = np.array([(u, y+d) for u, y in zip(x, front) for d in (15, 8, 4, 1, 0.1)])
     assert np.allclose(heights(mesh, lip, True), BOTTOM, atol=0.01)
     z = heights(mesh, lip).reshape(len(x), -1) - BOTTOM
     assert np.allclose(z, z[::-1], atol=0.06) and np.all(np.diff(z, axis=1) < 0)
-    assert np.all(z[:, -1] > 3.5)
-    assert np.max(z[abs(x) <= 120, -1]) < 5.0
+    # Extrapolate the straight surface from 4 and 8 mm behind the nose.
+    # The 0.1 mm probe instead measures the lip below the roundover.
+    straight = abs(x) <= 120
+    nose = 2*z[straight, 2] - z[straight, 1]
+    assert np.allclose(nose, PALM["nose_height"], atol=0.06), nose
+    assert np.all(z[:, -1] > 4.3)
+    assert np.max(z[straight, -1]) < 5.8
     print(f"Palm: {layout.SPLAY}° V, {PALM['side_inset']} mm side inset, {shoulder.mean():.2f} mm at hands, "
           f"{deviation:.3f} mm max bow, {len(lip)} desk contacts")
 
 
 def check_arch(mesh):
-    """Check the rear-only arch and clearances above its ramp."""
-    xs = (0.2, 10, 20, 30, 45, 70, 95, 130)
+    """Check the rear lift, wing landings and clearances above the ramp."""
+    # At 116 mm the landing has reached the desk, just inside the J3 opening.
+    xs = (0.2, 10, 20, 30, 45, 70, 95, 100, 105, 110, 116, 130)
     # Probe the floor between stops, not the elevated lands at G, J and W.
     ys = (-100, -55, -32, -17, 15, 33, 41, 50, 55, 57)
     xy = np.array([(side*x, y) for side in (-1, 1) for y in ys for x in xs])
@@ -393,7 +407,8 @@ def check_arch(mesh):
     left, right = (underside - BOTTOM).reshape(2, len(ys), len(xs))
     assert np.allclose(left, right, atol=0.05)
     assert np.allclose(underside - BOTTOM, soft_arc.lift(*xy.T), atol=0.08)
-    assert left[-1, 0] > 9.9 and left[0, 0] < 0.01
+    assert abs(left[-1, 0] - ARCH["rise"]) < 0.04
+    assert left[0, 0] < 0.01 and np.all(left[-1, -2:] < 0.01)
     top = heights(mesh, xy)
     for (x, y), z, bottom in zip(xy, top, underside):
         if y < -50 or abs(x) > 70:
@@ -417,8 +432,8 @@ def check_perimeter(mesh):
     print(f"Outer PCB: {clearance.min():.2f} mm minimum spare height below socket allowance")
 
     slope = math.radians(plate.EDGE_ANGLE)
-    # The sides and the rear corners outside the arch meet the desk just
-    # inside the bevel. Check both the slope and the start of flat contact.
+    # Measure the bevel relative to the local underside, including the
+    # transition to desk contact at the outer ends of the rear lift.
     bevel = ARCH["base_bevel"]
     offsets = np.array([0.1, bevel/2, bevel-0.1, bevel+0.1, bevel+1])
     probes = []
@@ -428,7 +443,8 @@ def check_perimeter(mesh):
         for x in (100, 120, 140):
             rear = plate.REAR + WALL_OFFSET + (x-12)*math.tan(slope)
             probes.extend((s*x, rear-d) for d in offsets)
-    gap = heights(mesh, probes, True).reshape(-1, len(offsets)) - BOTTOM
+    gap = heights(mesh, probes, True) - BOTTOM - soft_arc.lift(*np.asarray(probes).T)
+    gap = gap.reshape(-1, len(offsets))
     assert np.allclose(gap, np.maximum(0, bevel-offsets), atol=0.02), gap
 
     # Measure through the inner fillet obliquely, not just vertically.

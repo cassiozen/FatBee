@@ -52,7 +52,11 @@ Faceplate 1.13 uses a single 1.10 mm thickness (`STOCK`) across each recessed se
 
 If a switch or via moves, recheck `ALTERNATES`, `SHARED_LANDS` and `PIN_KEYS` in `build_tray.py`. Shared offsets are relative to the first key in each group. No socket's path to its assigned stop may cross a relief. The generator checks at least 12 mm between PCB stop centres and a socket-to-stop distance under 13 mm. Only `K` is exempt: the cell is directly underneath, so the nearest stop must be within 21 mm. These are layout limits, not a load test.
 
-Tray 1.8 centres the 40 × 34 mm bay on the reference pack at `(50.7, −1)`. The column and foot solids must clear the bay and its rail by at least 0.5 mm. The 9 mm rear opening is centred at X = 65.2, beside SW26 (`O`). `battery_fit.py` checks at least 1 mm of clearance around the swept lead envelope as it loops around SW12 (`0`) to J2.
+Tray 1.9 moves both `PALM` boundaries in `soft_arc.py` 2 mm towards the typist, preserving the 74.8 mm centre depth. `side_inset` is 3.2 mm per side at the corner tangency. `nose_height` is the 7 mm height above the desk before rounding the top edge, not the height of the vertical wall.
+
+The rear underside follows the faceplate's flat centre, curved transitions and straight wings at a vertical offset of 14.6 mm. `ARCH["rise"]` sets the centre lift (8 mm). Each wing blends into the desk over a 20 mm landing. The lift starts behind the battery rail at Y = 20 and reaches full height at Y = 56. `build_tray.py` compares the exported meshes along the rear rim, before the landings.
+
+The tray centres the 40 × 34 mm bay on the reference pack at `(50.7, −1)`. The column and foot solids must clear the bay and its rail by at least 0.5 mm. The 9 mm rear opening is centred at X = 65.2, beside SW26 (`O`). `battery_fit.py` checks at least 1 mm of clearance around the swept lead envelope as it loops around SW12 (`0`) to J2.
 
 The local seat and tray JSON, intermediate meshes, flat PCB STEP/DXF, assembly drawing and battery clearance model are build products, not separate designs. They are ignored by Git. The layout and assembly illustrations are static; refresh them separately if geometry changes. Timestamps and KiCad identifiers can differ between runs, so compare dimensions, netlists and manufacturing geometry rather than archive hashes alone.
 
@@ -68,7 +72,7 @@ The community model is not bundled. These are nominal clearance checks, not meas
 
 Use the stop's own **flat PCB X** after rotating the key-local offset, not the switch centre or world X. The 0.6 mm board's neutral radius is 206.608 mm. The first 10 mm on either side of the ridge are flat. Beyond that, divide the remaining developed distance by the neutral radius to get the tilt in radians, capped at the wing angle (5.463°). Left is negative, right positive.
 
-| Bearing on tray 1.8 | Flat X (mm) | Normal tilt at centre |
+| Bearing on tray 1.9 | Flat X (mm) | Normal tilt at centre |
 |---|---:|---:|
 | Left spacebar | −28.946 | −5.254° |
 | F / V | −26.874 | −4.680° |

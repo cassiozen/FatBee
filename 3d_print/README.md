@@ -5,11 +5,13 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
 | Faceplate 1.13 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
-| Tray 1.8 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
+| Tray 1.9 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.02 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.13 and tray 1.8 together** with [PCB 2.3](../pcb/README.md). Left, Down and Right moved 0.50 mm inward to align Down with Up. Use the matching PCB and faceplate; the tray is unchanged. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.13 and tray 1.9** with [PCB 2.3](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+
+Tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1 mm farther out on each side, and the front edge is 0.8 mm thicker. At the rear, the underside follows the faceplate with 8 mm of lift under USB-C, then blends into the flat outer feet. Tray 1.8 still fits the same faceplate and PCB.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -29,7 +31,7 @@ Rectangular 17.5 × 16.5 mm skirts overlap in projection at T/Y. Check both keys
 
 The 3MF files contain full-scale meshes in assembly coordinates. They don't include a printer profile, supports or toolpaths. Import each part separately and use your own printer and material settings. The contrasting colours in the illustrations distinguish the parts; both can be printed in black.
 
-- **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 210 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
+- **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 212 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
 - **Choose orientation for the surfaces that matter.** If the tray fits flat, print it inside up so the PCB stops grow from the floor. Preview the overhangs, first-layer contact and support removal. A rear-edge-down print starts on small separated patches and needs good adhesion and lateral support, including under the posts. The plate's curved top and underside aren't flat bed faces.
 - Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. The plate has 2.4 mm ribs and a 3.8 mm perimeter flange below the smooth top, except at the port openings.
 - Check for warping before assembly. The tray sits directly on a flat desk without feet. The rear rises under the USB port, but the front and the area beneath the battery should not rock.
@@ -62,7 +64,7 @@ The reference pack is the [Adafruit 1578](https://www.adafruit.com/product/1578)
 ![Battery location and lead path through the rear gap of the bay](../images/battery.png)
 
 1. With USB and the cell disconnected, centre the reference pack flat in the **40 × 34 mm** bay. With the rear ports at the top, leave 2 mm on each side and 2.5 mm front and rear. Use removable battery adhesive up to 0.5 mm thick. Don't clamp or compress the cell.
-2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Loop around the right of the `0` stop (SW12) and approach J2 from the right. Keep the leads low, clear of the posts, solder joints and charger. The model uses about 80 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
+2. Pass the leads through the **9 mm opening** to the right of the `O` stop (SW26). Let them rise with the tray floor as they loop around the right of the `0` stop (SW12). Approach J2 from the right, parallel to the PCB. Keep clear of the posts, solder joints and charger. The model uses about 79 mm of the specified 102 mm lead. Check actual slack and leave room to unplug it.
 3. **Check polarity with a meter before connecting.** J2 pin 1 (`+`, toward the rear) is battery positive; pin 2 is ground. Keyed JST-PH plugs are sold wired both ways. Don't connect a reversed or uncertain pack.
 
 For a substitute, stay within **36 × 30 × 5 mm** including protection and wrap. Wider packs that fit tray 1.3 may not fit this tray. Use a protected 1S pack rated for at least 120 mA charging. Recheck lead routing, connector clearance and the cell maker's expansion allowance. The reference installation has about 3.30 mm of nominal space above the cell after reserving room for the sockets. This is a CAD estimate.
