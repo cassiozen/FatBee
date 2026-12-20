@@ -17,9 +17,10 @@ from OCP.gp import gp_Pnt, gp_Vec
 import build_plate as plate
 import layout
 
-PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=2.6, nose_height=7.6,
+PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=2.6, nose_height=7.6, nose_tent=0.40,
             side_inset=2.4, corner_radius=24, centre_radius=90)
 SPLAY = math.radians(layout.SPLAY)
+REAR_OFFSET = 2.2  # independent of the wider side margins
 ARCH = dict(start_y=20, end_y=56, rise=8.0, landing=20.0, floor_extra=0.65,
             base_bevel=0.8, floor_radius=1.6)
 
@@ -111,7 +112,9 @@ def palm_surface(x, y, bottom):
     rear = _palm_line(x)
     fraction = (rear-y)/(rear-_front_v(x))
     support = _lip(x, y) + PALM["rise"]
-    return support + fraction*(bottom + PALM["nose_height"] - support)
+    # Keep a scaled copy of the plate's flat spine, bends and wings at the V.
+    nose = bottom + PALM["nose_height"] + PALM["nose_tent"]*_tent(x)
+    return support + fraction*(nose - support)
 
 
 def _grid(x, y0, y1, count, height):
@@ -129,11 +132,14 @@ def _contours(half_width, inset, palm=False):
     w = half_width-inset
     theta = np.linspace(-math.pi/2, math.pi/2, 129)
     x = w*np.sin(theta)
-    radius = 6 if palm else max(2, 7.2 - 0.75*inset)
     if palm:
+        radius = 6
         rear = _palm_line(x)-inset
     else:
-        rear = (plate.REAR + half_width - plate.HALF_WIDTH - inset
+        # Grow the rear corner with the side margin so its blend still
+        # starts at the faceplate's 5 mm corner, not farther up the slope.
+        radius = max(2, 5 + (half_width - plate.HALF_WIDTH) - 0.75*inset)
+        rear = (plate.REAR + REAR_OFFSET - inset
                 + np.maximum(0, abs(x)-12)*math.tan(math.radians(plate.EDGE_ANGLE)))
     dx = np.maximum(0, abs(x)-w+radius)
     rear = rear-radius+np.sqrt(np.maximum(radius**2-dx**2, 0))

@@ -54,7 +54,11 @@ Faceplate 1.14 uses a single 1.10 mm thickness (`STOCK`) across each recessed se
 
 If a switch or via moves, recheck `ALTERNATES`, `SHARED_LANDS` and `PIN_KEYS` in `build_tray.py`. Shared offsets are relative to the first key in each group. No socket's path to its assigned stop may cross a relief. The generator checks at least 12 mm between PCB stop centres and a socket-to-stop distance under 13 mm. Only `K` is exempt: the cell is directly underneath, so the nearest stop must be within 21 mm. These are layout limits, not a load test.
 
-Tray 1.9 moves both `PALM` boundaries in `soft_arc.py` 2 mm towards the typist, preserving the 74.8 mm centre depth. `side_inset` is 2.4 mm per side at the corner tangency. `nose_height` is the 7.6 mm height above the desk before rounding the top edge, not the height of the vertical wall.
+Tray 1.9 moves both `PALM` boundaries in `soft_arc.py` 2 mm towards the typist, preserving the 74.8 mm centre depth. `side_inset` is 2.4 mm per side at the corner tangency.
+
+Tray 1.11 adds 2.5 mm per side to the tray and palm rest. `build_tray.HALF_WIDTH` includes the 4.7 mm side margin. `soft_arc.REAR_OFFSET` stays at 2.2 mm, and the rear corner radius grows with the side margin to preserve the overall depth.
+
+The front V retains 40% of the faceplate height profile (`nose_tent`). Before rounding, its height above the desk is the 7.6 mm `nose_height` plus that share of the local tent rise: 12.68 mm at the centre and 10.38 mm at X = ±80 mm. Straight front-to-back sections gradually reduce the wing tilt from 5.46° at the keys to 2.19° at the front.
 
 The rear underside follows the faceplate's flat centre, curved transitions and straight wings at a vertical offset of 14.6 mm. `ARCH["rise"]` sets the centre lift (8 mm). Each wing blends into the desk over a 20 mm landing. The lift starts behind the battery rail at Y = 20 and reaches full height at Y = 56. `build_tray.py` compares the exported meshes along the rear rim, before the landings.
 
@@ -74,7 +78,7 @@ The community model is not bundled. These are nominal clearance checks, not meas
 
 Use the stop's own **flat PCB X** after rotating the key-local offset, not the switch centre or world X. The 0.6 mm board's neutral radius is 206.608 mm. The first 10 mm on either side of the ridge are flat. Beyond that, divide the remaining developed distance by the neutral radius to get the tilt in radians, capped at the wing angle (5.463°). Left is negative, right positive.
 
-| Bearing on tray 1.10 | Flat X (mm) | Normal tilt at centre |
+| Bearing on tray 1.11 | Flat X (mm) | Normal tilt at centre |
 |---|---:|---:|
 | Left spacebar | −28.946 | −5.254° |
 | F / V | −26.630 | −4.612° |
