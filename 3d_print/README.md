@@ -5,11 +5,13 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
 | Faceplate 1.13 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
-| Tray 1.8 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 209.72 × 24.01 |
+| Tray 1.9 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.02 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.13 and tray 1.8 together** with [PCB 2.3](../pcb/README.md). Left, Down and Right moved 0.50 mm inward to align Down with Up. Use the matching PCB and faceplate; the tray is unchanged. The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.13 and tray 1.9** with [PCB 2.3](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+
+Tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1 mm farther out on each side, and the front edge is 0.8 mm thicker. Tray 1.8 still fits the same faceplate and PCB.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -29,7 +31,7 @@ Rectangular 17.5 × 16.5 mm skirts overlap in projection at T/Y. Check both keys
 
 The 3MF files contain full-scale meshes in assembly coordinates. They don't include a printer profile, supports or toolpaths. Import each part separately and use your own printer and material settings. The contrasting colours in the illustrations distinguish the parts; both can be printed in black.
 
-- **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 210 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
+- **Check usable build volume**, including height, clamps, excluded areas, brim and supports. Keep scale at 100%. If a part won't fit, try standing it on the rear edge with the long axis diagonal across the bed. In that orientation the tray needs about 212 mm of vertical travel before any extra clearance. If it still doesn't fit, use a larger printer or a print service.
 - **Choose orientation for the surfaces that matter.** If the tray fits flat, print it inside up so the PCB stops grow from the floor. Preview the overhangs, first-layer contact and support removal. A rear-edge-down print starts on small separated patches and needs good adhesion and lateral support, including under the posts. The plate's curved top and underside aren't flat bed faces.
 - Keep seams and support scars off the palm surface and bearing ledge. Keep supports removable from the switch shoulders, stabilizer slots, blind pilots and rear ports. The plate has 2.4 mm ribs and a 3.8 mm perimeter flange below the smooth top, except at the port openings.
 - Check for warping before assembly. The tray sits directly on a flat desk without feet. The rear rises under the USB port, but the front and the area beneath the battery should not rock.

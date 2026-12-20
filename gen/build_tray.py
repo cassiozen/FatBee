@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.8"  # matching Shift row bosses and PCB stops
+TRAY_REV = "1.9"  # less tapered palm rest, thicker front, 2 mm farther from the keys
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -369,16 +369,21 @@ def check_palm(mesh):
     deviation = np.max(np.abs(sections-line))
     assert deviation < 0.04, f"palm section bows by {deviation:.3f} mm"
     shoulder = heights(mesh, [(-80, -66), (80, -66)]) - BOTTOM
-    assert np.allclose(shoulder, 16.78, atol=0.06), shoulder
-    assert abs(mesh.extents[2] - 24.01) < 0.04, mesh.extents
+    assert np.allclose(shoulder, 17.22, atol=0.06), shoulder
+    assert np.allclose(mesh.extents, (310, 211.72, 24.02), atol=0.04), mesh.extents
 
     x, front = check_palm_outline(mesh)
     lip = np.array([(u, y+d) for u, y in zip(x, front) for d in (15, 8, 4, 1, 0.1)])
     assert np.allclose(heights(mesh, lip, True), BOTTOM, atol=0.01)
     z = heights(mesh, lip).reshape(len(x), -1) - BOTTOM
     assert np.allclose(z, z[::-1], atol=0.06) and np.all(np.diff(z, axis=1) < 0)
-    assert np.all(z[:, -1] > 3.5)
-    assert np.max(z[abs(x) <= 120, -1]) < 5.0
+    # Extrapolate the straight surface from 4 and 8 mm behind the nose.
+    # The 0.1 mm probe instead measures the lip below the roundover.
+    straight = abs(x) <= 120
+    nose = 2*z[straight, 2] - z[straight, 1]
+    assert np.allclose(nose, PALM["nose_height"], atol=0.06), nose
+    assert np.all(z[:, -1] > 4.3)
+    assert np.max(z[straight, -1]) < 5.8
     print(f"Palm: {layout.SPLAY}° V, {PALM['side_inset']} mm side inset, {shoulder.mean():.2f} mm at hands, "
           f"{deviation:.3f} mm max bow, {len(lip)} desk contacts")
 
