@@ -293,6 +293,12 @@ def check_key_spacing(seats):
         assert np.allclose(seats[right]["centre"] - p, layout.PITCH_X*x), name
         assert np.isclose((p - seats[below]["centre"]) @ y, layout.PITCH_Y), name
 
+    # The yaw changes at the spine, so compare the closest projected skirt
+    # edges, not just the switch centres. Targets are for 16.5 mm CFX caps.
+    for a, b, target in (("R", "T", 1.41), ("Y", "U", 1.64), ("F", "G", 1.72), ("H", "J", 1.72)):
+        gap = caps[a].distance(caps[b])
+        assert abs(gap - target) < 0.01, (a, b, gap)
+
     # Check the inverted T in the wing's frame, not in the top-view projection.
     down = seats["DOWN"]
     x = np.asarray(down["x_axis"])

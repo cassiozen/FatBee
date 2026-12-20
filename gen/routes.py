@@ -120,7 +120,7 @@ LANE = 0.46              # pitch of the trunk lanes
 
 # Row taps live on the straight wings, not in the cylindrical sections.
 TRUNK_L = {r: -38.35 - (4 - r)*LANE for r in range(1, 5)}
-TRUNK_R = {r: 36.45 + (4 - r)*LANE for r in range(1, 5)}
+TRUNK_R = {r: 36.30 + (4 - r)*LANE for r in range(1, 5)}  # clear I's plated contact
 TAP = 0.2      # tap via offset from its lane, clears the neighbouring trunk track
 
 

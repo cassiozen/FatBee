@@ -4,14 +4,14 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.13 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
-| Tray 1.9 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.04 |
+| Faceplate 1.14 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
+| Tray 1.10 | [3MF](tray.3mf) | [STEP](tray.step) | 310 × 211.72 × 24.04 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.13 and tray 1.9** with [PCB 2.3](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.14 and tray 1.10** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
-Compared with tray 1.8, tray 1.9 moves the palm rest 2 mm farther from the keys without changing its depth. The front corners sit 1.8 mm farther out on each side, and the front edge is 1.4 mm thicker. At the rear, the underside follows the faceplate with 8 mm of lift under USB-C, then blends into the flat outer feet. Tray 1.8 still fits the same faceplate and PCB.
+The Q and home rows sit closer to T, Y, G and H. Tray 1.10 moves the PCB stops and H9 locating pin to match the new sockets. It retains tray 1.9's palm rest and rear profile, with 8 mm of lift under USB-C blending into the flat outer feet.
 
 ![Front, side and underside profiles of the assembled case](../images/profile.png)
 
@@ -23,7 +23,7 @@ If printing the full plate at an angle, repeat the sample at that angle with the
 
 For the [spacebar sample](spacebar-fit-test.stl), print flat with the wire channel up. The switch and stabilizers share a 1.10 mm seat. Only the separate wire channel is thinner, at 1.00 mm. Fit a switch and a pair of Choc stabilizers on 24 mm centres with the wire toward the rear, then install your 2.25U keycap. Check that the key returns after a press at either end. The stabilizer housings have only 0.05 mm nominal clearance per side across their width.
 
-The pitch measured along the plate is **18.50 mm along each row and 18.05 mm between rows**. A 16.50 × 16.50 mm CFX cap leaves a nominal 2.00 mm side gap and 1.55 mm front-to-back gap on a regular 1U grid. Projecting rectangular CFX skirts 1 mm above the seats gives about 1.97 mm at F/G and H/J, 1.89 mm at Y/U and **0.75 mm at T/Y**, the tightest pair.
+The pitch measured along the plate is **18.50 mm along each row and 18.05 mm between rows**. A 16.50 × 16.50 mm CFX cap leaves a nominal 2.00 mm side gap and 1.55 mm front-to-back gap on a regular 1U grid. Projecting rectangular CFX skirts 1 mm above the seats gives minimum gaps of about 1.41 mm at R/T, 1.64 mm at Y/U, 1.72 mm at F/G and H/J, and **0.75 mm at T/Y**, the tightest pair.
 
 Rectangular 17.5 × 16.5 mm skirts overlap in projection at T/Y. Check both keys through their full travel before fitting the rest of the caps. Actual taper and corner radii matter. Two 40.06 × 16.5 mm spacebars leave about 3.49 mm between them. The sample doesn't test spacing between keys.
 
@@ -51,7 +51,7 @@ The six screw bosses and five tall tips support the **faceplate**. The 38 shorte
 
 Most short posts serve one or two sockets. Check fit and flex especially where three sockets share a post: `1`, `2` and `Q` on the left, and right bracket, backslash and Enter on the right.
 
-The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.3. Recheck this clearance before using a rerouted board.
+The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.4. Recheck this clearance before using a rerouted board.
 
 Stops beside `0`, `O`, `P`, `L` and `J` surround the battery bay. **K is directly over the cell and has no local stop.** Never use the cell as backing.
 

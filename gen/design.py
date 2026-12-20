@@ -8,9 +8,9 @@ from collections import OrderedDict
 import layout
 
 NS = uuid.UUID("6f2c1d0e-fa7b-4bee-9000-000000000000")
-REV, DATE = "2.3", "2026-12-20"
-PLATE_REV = "1.13"  # bottom arrows centred on Up
-MOUNT_REV = "2.2"   # H3, H4 and H7 follow the Shift row
+REV, DATE = "2.4", "2026-12-20"
+PLATE_REV = "1.14"  # tighter gaps at T/Y and G/H
+MOUNT_REV = "2.4"   # H9 clears the R socket
 
 
 def sym_uuid(ref):
