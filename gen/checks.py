@@ -380,7 +380,7 @@ def check_battery_switch(brd):
     switch = brd.FindFootprintByReference("SW71")
     bad = []
     if (switch.GetValue(), switch.GetFPID().GetLibItemName(), switch.GetField("LCSC").GetText()) != (
-            "PCM12SMTBR", "SW_SPDT_PCM12", "C18197923"):
+            "PCM12SMTR", "SW_SPDT_PCM12", "C221841"):
         bad.append("SW71: wrong switch, land pattern or order code")
     pins = {pad.GetNumber(): pad.GetNetname() for pad in switch.Pads() if pad.GetNumber()}
     if pins.get("1") != "VBAT" or pins.get("2") != "BAT+" or not pins.get("3", "").startswith("unconnected-"):
@@ -395,7 +395,7 @@ def check_battery_switch(brd):
             {n: pad.GetNetname() for n, pad in contacts.items()} != {"1": "BAT+", "2": "GND"} or
             bp.D(contacts["1"].GetPosition())[1] <= bp.D(contacts["2"].GetPosition())[1]):
         bad.append("J2: check battery lead orientation and polarity")
-    report("battery switch, J2 polarity and charger", bad, "PCM12SMTBR 300 mA / 6 V DC, 100 mA nominal charge")
+    report("battery switch, J2 polarity and charger", bad, "PCM12SMTR 300 mA / 6 V DC, 100 mA nominal charge")
 
 
 def check_copper_free(brd):

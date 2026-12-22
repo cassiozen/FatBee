@@ -20321,7 +20321,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "PCM12SMTBR"
+		(property "Value" "PCM12SMTR"
 			(at 322.58 175.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20356,7 +20356,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "LCSC" "C18197923"
+		(property "LCSC" "C221841"
 			(at 322.58 170.18 0)
 			(hide yes)
 			(show_name no)
