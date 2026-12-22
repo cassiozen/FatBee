@@ -9,7 +9,7 @@ import layout
 
 NS = uuid.UUID("6f2c1d0e-fa7b-4bee-9000-000000000000")
 REV, DATE = "2.4", "2026-12-20"
-PLATE_REV = "1.14"  # tighter gaps at T/Y and G/H
+PLATE_REV = "1.15"  # straight, full-height clip pockets
 MOUNT_REV = "2.4"   # H9 clears the R socket
 
 

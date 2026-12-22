@@ -4,12 +4,12 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
-| Faceplate 1.14 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
+| Faceplate 1.15 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
 | Tray 1.12 | [3MF](tray.3mf) | [STEP](tray.step) | 315 × 211.72 × 29.08 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.14 and tray 1.12** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.15 and tray 1.12** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 Tray 1.12 raises the palm rest by 2.5 mm at the front and about 5 mm next to the keys. At 80 mm either side of centre, the surface slopes up 8.3° toward the keys and ends about 6.6 mm above the faceplate. The gap to the key tops depends on your caps. The footprint, 2.19° front tilt per wing and 8 mm rear lift are unchanged from tray 1.11, which fits the same faceplate and PCB.
 
@@ -17,7 +17,7 @@ Tray 1.12 raises the palm rest by 2.5 mm at the front and about 5 mm next to the
 
 ## Before the full print
 
-Print the [switch clip sample](switch-fit-test.stl) at 100% in millimetres, **recess up**. It reproduces the 2.4 mm rib, 13.8 × 13.9 mm opening and **uniform 1.10 mm seat**. The two side recesses extend 1.5 mm past the opening. Use 0.10 mm layers for the flat sample and check the preview: coarser layers may round the seat back to 1.20 mm. Look for one flat shelf up to the surrounding rib. Insert a Choc V1 switch from the flat side with its clips facing the wider recesses. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out.
+Print the [switch clip sample](switch-fit-test.stl) at 100% in millimetres, **recess up**. It reproduces the 2.4 mm rib, 13.8 × 13.9 mm opening and **uniform 1.10 mm seat**. The 16.8 × 16.0 mm recess extends 1.5 mm past each clip side for the full height of the opening. Use 0.10 mm layers for the flat sample and check the preview: coarser layers may round the seat back to 1.20 mm. Look for one flat shelf with straight sides up to the surrounding rib. Insert a Choc V1 switch from the flat side with its clips facing the wider recesses. Check that it seats flush, both clips snap under the lip and a gentle pull on the housing doesn't lift it out.
 
 If printing the full plate at an angle, repeat the sample at that angle with the same layer height and supports. Check the slicer's layer preview for unsupported overhangs or support material filling the step. Don't force the switch or scale the keyboard to correct the fit.
 
