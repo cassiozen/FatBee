@@ -23,9 +23,7 @@ NAME = "faceplate"
 STOCK = 1.1                     # uniform switch and stabilizer seat thickness
 WEB = 2.4                       # ribs between the underside pockets
 CONTACT = 2.1                   # original screw boss and post depth, measured from the top
-SEAT = 16.0
-CLIP_SPAN = 16.8                # widen only the middle of the two clip sides
-CLIP_LENGTH = 10.0
+CLIP_SPAN, CLIP_LENGTH = 16.8, 16.0  # one full-height pocket, straight along both clip sides
 PIN_RADIUS, CENTRE_RADIUS = 0.75, 3.0
 RIM = 3.8                       # flange depth below the continuous top; also sets tray ledge
 RIM_WIDTH = 3.4
@@ -179,10 +177,7 @@ def tools():
 
 
 def clip_pocket():
-    """Widen the pocket at the clips without leaving a step in its floor."""
-    base = rounded(SEAT, SEAT, -5, -STOCK, 1)
-    clips = rounded(CLIP_SPAN, CLIP_LENGTH, -5, -STOCK, 1)
-    return base.fuse(clips).clean()
+    return rounded(CLIP_SPAN, CLIP_LENGTH, -5, -STOCK, 1)
 
 
 def export_switch_coupon():
@@ -220,7 +215,7 @@ def build():
     def seat(plane, space, transition):
         # Face both sides to preserve clip thickness where the base is curved.
         # Bridge both stabs and the switch with one rigid flat, including the wire.
-        w, h, y = (33, 17.6, 0.75) if space else (SEAT, SEAT, 0)
+        w, h, y = (33, 17.6, 0.75) if space else (CLIP_SPAN, CLIP_LENGTH, 0)
         if space:
             lands.append(rounded(w, h, -STOCK, 0, 1, y=y).moved(plane.location))
         if transition or space:
@@ -327,22 +322,25 @@ def check_seats(mesh, features):
         y = np.cross(z, x)
         probe(p + 2*z, -z, None, f"{name} through opening")
         if ":" not in name:
+            space = name in ("LSPC", "RSPC")
+            # Check both ends of the straight pocket walls; spacebars have a wire channel.
+            samples = (-3.9, 0, 3.9) if space else (-6.9, -3.9, 0, 3.9, 6.9)
             for s in (-1, 1):
                 probe(p - 0.55*z, s*x, layout.CUT[0]/2, f"{name} half width")
                 probe(p - 0.55*z, s*y, layout.CUT[1]/2, f"{name} half height")
-                for along in (-3.9, 0, 3.9):
+                for along in samples:
                     for offset in (7.1, CLIP_SPAN/2 - 0.1):
                         probe(p + along*y + s*offset*x - 4*z, z, 4 - STOCK, f"{name} flat clip shoulder")
-                    if name not in ("LSPC", "RSPC"):
+                    if not space:
                         for depth in (STOCK + 0.05, WEB - 0.35):
                             probe(p + along*y - depth*z, s*x, CLIP_SPAN/2, f"{name} clip wall")
                 for along in (-6, 6):
                     probe(p + s*7.4*x + along*y - 4*z, z, 4 - STOCK, f"{name} seat corner")
-                if s < 0 or name not in ("LSPC", "RSPC"):
+                if s < 0 or not space:
                     probe(p + s*7.4*y - 4*z, z, 4 - STOCK, f"{name} seat edge")
                 for axis in (x, y):
                     probe(p + s*7.4*axis + 2*z, -z, 2, f"{name} seat")
-            if name in ("LSPC", "RSPC"):
+            if space:
                 for pos in (-10, -8, 0, 8, 10):
                     probe(p + pos*x + 7.25*y - 4*z, z, 4 - WIRE_SKIN, f"{name} wire")
         else:

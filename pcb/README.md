@@ -20,7 +20,7 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.14** with tray **1.12**. No socket spacers for this prototype. |
+| Matching prints | Faceplate **1.15** with tray **1.12**. No socket spacers for this prototype. |
 
 Compared with PCB 2.3, Tab through R moved 0.50 mm inward along the plate, and U through backslash, Caps through F and J through Enter moved 0.25 mm inward. T, Y, G and H stayed fixed. The switch references and electrical matrix are unchanged. The H9 locating hole and the bend relief beside U moved to clear the sockets.
 
