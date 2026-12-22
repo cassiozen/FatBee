@@ -44637,7 +44637,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "PCM12SMTBR"
+		(property "Value" "PCM12SMTR"
 			(at 0 -4.25 183.5)
 			(layer "B.Fab")
 			(hide yes)
@@ -44678,7 +44678,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C18197923"
+		(property "LCSC" "C221841"
 			(at 0 0 183.5)
 			(layer "B.Fab")
 			(hide yes)

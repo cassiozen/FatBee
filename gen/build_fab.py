@@ -33,6 +33,20 @@ COMMENTS = {
     "C99010": "Epson Q13FC13500003 FC-135 32.768kHz CL 9pF",
 }
 
+# JLC angle at KiCad zero, from the PCB 2.5 bottom placement preview.
+# These are model-specific, not universal package offsets. The sockets,
+# E73, charger and MOSFET need only the change of viewing direction.
+BOTTOM_ZERO = {
+    "C81598": 180,      # D1–D69: cathode band toward row pad 1
+    "C8598": 180,       # D72: cathode toward VSYS
+    "C2288": 180,       # D70: blue LED
+    "C2286": 180,       # D71: red LED
+    "C165948": 180,     # J1: USB mouth toward rear edge
+    "C295747": 180,     # J2: preserve the already aligned JST at 270°
+    "C221841": 180,     # SW71: PCM12SMTR slider toward rear edge
+    "C7519": 90,        # U3: USBLC6 pin 1 upper right, not upper left
+}
+
 
 def run(*args):
     r = subprocess.run([kicad.cli()] + list(args), capture_output=True, text=True)
@@ -86,20 +100,28 @@ def cpl():
                 continue
             assert r["Side"].lower() == "bottom", ref
             x, y = float(r["PosX"]), float(r["PosY"])
+            angle = float(r["Rot"])
             if ref in keys:
                 k = keys[ref]
                 assert abs(x - (OX + k.x)) < 1e-3 and abs(y - (k.v - OY)) < 1e-3, (ref, x, y)
-                assert abs((float(r["Rot"]) - k.rot) % 360 - 180) < 0.01, f"{ref}: socket reversed"
+                assert abs((angle - k.rot) % 360 - 180) < 0.01, f"{ref}: socket reversed"
                 sx, sv = k.pt(*SOCKET)
                 x, y = OX + sx, sv - OY
+            elif ref == "J1":
+                # C165948 preview: both locating pegs were 1.40 mm too far
+                # outboard. Move only the CPL datum inward (negative Gerber Y).
+                assert r["Package"] == "USB_C_HRO_TYPE-C-31-M-12_C165948"
+                assert design.PARTS[ref]["lcsc"] == "C165948" and angle == 0
+                y -= 1.40
             elif ref == "SW71":
                 # PCM12 B.Fab case extends from -1.60 to +1.00 in KiCad Y.
                 # Centre the nozzle on the case, excluding the moving lever.
                 assert r["Package"] == "SW_SPDT_PCM12"
-                dx, dy = layout.rot((0, 0.30), float(r["Rot"]))
+                dx, dy = layout.rot((0, 0.30), angle)
                 x, y = x + dx, y + dy
-            # Preserve KiCad's common absolute Gerber coordinates on both sides.
-            rotation = float(r["Rot"]) % 360
+            # Pick offsets above are in KiCad's frame. Only the angle changes
+            # handedness when viewed from below; X/Y stay in the Gerber frame.
+            rotation = (BOTTOM_ZERO.get(design.PARTS[ref]["lcsc"], 0) - angle) % 360
             rows.append([ref, f"{x:.4f}", f"{y:.4f}", f"{rotation:.6f}", "Bottom"])
     os.remove(tmp)
     rows.sort(key=lambda r: natural(r[0]))
@@ -107,6 +129,25 @@ def cpl():
         w = csv.writer(f)
         w.writerow(CPL_FIELDS)
         w.writerows(rows)
+
+
+def check_rotations(angles):
+    """Check the emitted angles independently of the conversion table."""
+    for k in design.KEYS:
+        # In the USB-up bottom view both the socket step and the cathode
+        # must follow this seat, including the 3.2° and straight centre keys.
+        for ref in (f"SW{k.ref}", f"D{k.ref}"):
+            assert math.isclose(angles[ref], 180 - k.rot, abs_tol=1e-5), (ref, angles[ref], k.rot)
+
+    # PCB 2.5 placement landmarks. Recheck against the supplier models if
+    # the part, footprint or placement changes, even for the same package.
+    landmarks = {
+        "J1": 180, "J2": 270, "SW71": 176.5,
+        "U1": 90 + layout.SPLAY, "U2": 90, "U3": 180, "Q1": 270,
+        "D70": layout.SPLAY, "D71": 0, "D72": 180,
+    }
+    for ref, expected in landmarks.items():
+        assert math.isclose(angles[ref], expected, abs_tol=1e-5), (ref, angles[ref], expected)
 
 
 def check_upload():
@@ -119,7 +160,7 @@ def check_upload():
         assert sorted(z.namelist()) == sorted("fatbee-" + s for s in layers)
         assert b"D03*" in z.read("fatbee-B_Paste.gbp") and b"D03*" not in z.read("fatbee-F_Paste.gtp")
     expected = {ref: p for ref, p in design.PARTS.items() if not p["dnp"]}
-    parts, points = {}, {}
+    parts, points, angles = {}, {}, {}
     with open(os.path.join(OUT, UPLOAD[1]), encoding="ascii", newline="") as f:
         rows = csv.reader(f)
         assert next(rows) == BOM_FIELDS
@@ -136,8 +177,12 @@ def check_upload():
         for ref, x, y, angle, side in rows:
             assert ref not in points and side == "Bottom" and 0 <= float(angle) < 360, ref
             points[ref] = float(x), float(y)
+            angles[ref] = float(angle)
             assert all(map(math.isfinite, points[ref])), ref
     assert parts.keys() == points.keys() == expected.keys()
+    check_rotations(angles)
+    # PCB 2.5: the corrected JLC datum is 4.585 mm inside the Y=-44.75 edge.
+    assert math.dist(points["J1"], (180.0, -49.335)) < 0.001, ("J1", points["J1"])
     nearest = min(math.dist(a, b) for a, b in itertools.combinations(points.values(), 2))
     assert nearest >= 0.2, nearest
     print(f"JLCPCB: {len(set(parts.values()))} part numbers, {len(parts)} bottom placements, "

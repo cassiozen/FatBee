@@ -537,7 +537,7 @@ def check_ports(tray, upper):
     plug = plate.rounded(12.8, 6.8, 0, 13, 1.9)
     plug = plug.rotate((0, 0, 0), (1, 0, 0), -90).translate(axis)
     frame = plate.port_frame("SW71")
-    # PCM12SMTBR: 1.3 wide tab, 1.5 nominal / 1.8 max travel.
+    # PCM12SMTR: 1.3 wide tab, 1.5 nominal / 1.7 max travel.
     # Keep the original pick access clear across both switch positions.
     access = cq.Solid.makeBox(6.4, 2.3, 11, (-3.2, -0.3, 1.4)).moved(frame.location)
     for name, probe in (("USB plug", plug), ("power switch", access)):

@@ -103,10 +103,10 @@ part("J2", "LiPo 1S", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horiz
      "Connector_Generic_MountingPin:Conn_01x02_MountingPin", {"1": "BAT+", "2": "GND", "MP": "GND"},
      lcsc="C295747")
 # The cell is on the common so the unused throw disconnects it from both
-# the charger and the load. C&K PCM12SMTBR: 0.3 A at 6 V DC.
-part("SW71", "PCM12SMTBR", "Button_Switch_SMD:SW_SPDT_PCM12", "Switch:SW_SPDT",
-     {"1": "VBAT", "2": "BAT+", "3": None}, lcsc="C18197923",
-     desc="C&K PCM12SMTBR SPDT slide switch 300mA 6V DC")
+# the charger and the load. C&K PCM12SMTR: 0.3 A at 6 V DC.
+part("SW71", "PCM12SMTR", "Button_Switch_SMD:SW_SPDT_PCM12", "Switch:SW_SPDT",
+     {"1": "VBAT", "2": "BAT+", "3": None}, lcsc="C221841",
+     desc="C&K PCM12SMTR SPDT slide switch 300mA 6V DC")
 part("U2", "MCP73831-2-OT", "Package_TO_SOT_SMD:SOT-23-5", "Battery_Management:MCP73831-2-OT",
      {"1": "STAT", "2": "GND", "3": "VBAT", "4": "VBUS", "5": "PROG"}, lcsc="C14879")
 _passive("R5", "10k", "0402", {"1": "PROG", "2": "GND"}, "C25744")          # 100 mA charge current

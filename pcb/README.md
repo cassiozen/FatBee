@@ -66,7 +66,7 @@ Trays 1.10 through 1.12 position the [PCB stops](../3d_print/README.md#pcb-suppo
 
 ## Power
 
-SW71 carries both battery charge and discharge current. The [C&K PCM12SMTBR](https://www.littelfuse.com/products/switches/slide-switches/pcm/pcm12smtbr) ([JLCPCB C18197923](https://jlcpcb.com/partdetail/C18197923)) is rated **300 mA at 6 V DC**. Pin 2 is battery positive, pin 1 feeds VBAT and pin 3 is unconnected. With USB and battery disconnected, check continuity between 1 and 2 in ON and isolation in OFF.
+SW71 carries both battery charge and discharge current. The [C&K PCM12SMTR](https://www.littelfuse.com/products/switches/slide-switches/pcm/pcm12smtr) ([JLCPCB C221841](https://jlcpcb.com/partdetail/C221841)) is rated **300 mA at 6 V DC**. Pin 2 is battery positive, pin 1 feeds VBAT and pin 3 is unconnected. With USB and battery disconnected, check continuity between 1 and 2 in ON and isolation in OFF.
 
 - **Prototype battery, buy separately:** one [Adafruit 1578](https://www.adafruit.com/product/1578), protected 500 mAh 1S LiPo, 3.7 V nominal / 4.2 V full, two-pin JST-PH. This is not a placement in the JLCPCB BOM. See the [tray installation and lead route](../3d_print/README.md#battery).
 - USB present: VSYS = VBUS through D72, Q1 off. USB absent: VSYS = battery through Q1.
