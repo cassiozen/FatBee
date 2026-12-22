@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.11"  # 2.5 mm wider per side, same plate and PCB as tray 1.10
+TRAY_REV = "1.12"  # higher palm rest, same plate and PCB as tray 1.11
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -377,9 +377,18 @@ def check_palm(mesh):
     line = np.linspace(sections[..., 0], sections[..., -1], len(ys), axis=-1)
     deviation = np.max(np.abs(sections-line))
     assert deviation < 0.04, f"palm section bows by {deviation:.3f} mm"
+    # Measure where the palm surface meets the key-side roundover, relative
+    # to the local faceplate rather than the desk or the lower tray lip.
+    x = np.arange(-140, 141, 10)
+    crest = np.column_stack((x, soft_arc._palm_line(x) - PALM["edge"]))
+    rise = heights(mesh, crest) - soft_arc._tent(x)
+    assert np.allclose(rise, 6.58, atol=0.15), rise
     shoulder = heights(mesh, [(-80, -66), (80, -66)]) - BOTTOM
-    assert np.allclose(shoulder, 17.66, atol=0.06), shoulder
-    assert np.allclose(mesh.extents, (315, 211.72, 24.16), atol=0.04), mesh.extents
+    assert np.allclose(shoulder, 22.34, atol=0.06), shoulder
+    hands = sections[:, xs.index(80)]
+    slope = np.degrees(np.arctan((hands[:, 0] - hands[:, -1]) / (ys[0] - ys[-1])))
+    assert np.allclose(slope, 8.26, atol=0.05), slope
+    assert np.allclose(mesh.extents, (315, 211.72, 29.08), atol=0.04), mesh.extents
 
     x, front = check_palm_outline(mesh)
     lip = np.array([(u, y+d) for u, y in zip(x, front) for d in (15, 8, 4, 1, 0.1)])
@@ -400,6 +409,8 @@ def check_palm(mesh):
     target_tilt = math.degrees(math.atan(PALM["nose_tent"]*math.tan(plate.ANGLE)))
     assert abs(tilt - target_tilt) < 0.03, tilt
     print(f"Palm: {layout.SPLAY}° V, {PALM['side_inset']} mm side inset, {shoulder.mean():.2f} mm at hands, "
+          f"{slope.mean():.2f}° front-to-back slope, "
+          f"{rise.min():.2f}–{rise.max():.2f} mm above plate at keys, "
           f"{tilt:.2f}° front tilt, {deviation:.3f} mm max bow, {len(lip)} desk contacts")
 
 

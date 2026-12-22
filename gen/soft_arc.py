@@ -17,7 +17,8 @@ from OCP.gp import gp_Pnt, gp_Vec
 import build_plate as plate
 import layout
 
-PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=2.6, nose_height=7.6, nose_tent=0.40,
+# Rise is above the tray lip at the keys; nose height is measured from the desk.
+PALM = dict(nose_y=-140, rear_y=-65.2, edge=2.2, rise=7.6, nose_height=10.1, nose_tent=0.40,
             side_inset=2.4, corner_radius=24, centre_radius=90)
 SPLAY = math.radians(layout.SPLAY)
 REAR_OFFSET = 2.2  # independent of the wider side margins

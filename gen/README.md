@@ -58,7 +58,9 @@ Tray 1.9 moves both `PALM` boundaries in `soft_arc.py` 2 mm towards the typist, 
 
 Tray 1.11 adds 2.5 mm per side to the tray and palm rest. `build_tray.HALF_WIDTH` includes the 4.7 mm side margin. `soft_arc.REAR_OFFSET` stays at 2.2 mm, and the rear corner radius grows with the side margin to preserve the overall depth.
 
-The front V retains 40% of the faceplate height profile (`nose_tent`). Before rounding, its height above the desk is the 7.6 mm `nose_height` plus that share of the local tent rise: 12.68 mm at the centre and 10.38 mm at X = ±80 mm. Straight front-to-back sections gradually reduce the wing tilt from 5.46° at the keys to 2.19° at the front.
+Tray 1.12 increases `PALM["rise"]` from 2.6 to 7.6 mm above the tray lip and `nose_height` from 7.6 to 10.1 mm. Raising the front by half as much as the key side keeps the front-to-back slope at 8.26° at X = ±80 mm, up from 6.38°. The lip is 0.7 mm below the faceplate. Where the sloping palm surface meets the key-side roundover, it sits about 6.6 mm above the local faceplate.
+
+The front V retains 40% of the faceplate height profile (`nose_tent`). Before rounding, its height above the desk is `nose_height` plus that share of the local tent rise: 15.18 mm at the centre and 12.88 mm at X = ±80 mm. Straight front-to-back sections gradually reduce the wing tilt from 5.46° at the keys to 2.19° at the front.
 
 The rear underside follows the faceplate's flat centre, curved transitions and straight wings at a vertical offset of 14.6 mm. `ARCH["rise"]` sets the centre lift (8 mm). Each wing blends into the desk over a 20 mm landing. The lift starts behind the battery rail at Y = 20 and reaches full height at Y = 56. `build_tray.py` compares the exported meshes along the rear rim, before the landings.
 
@@ -78,7 +80,7 @@ The community model is not bundled. These are nominal clearance checks, not meas
 
 Use the stop's own **flat PCB X** after rotating the key-local offset, not the switch centre or world X. The 0.6 mm board's neutral radius is 206.608 mm. The first 10 mm on either side of the ridge are flat. Beyond that, divide the remaining developed distance by the neutral radius to get the tilt in radians, capped at the wing angle (5.463°). Left is negative, right positive.
 
-| Bearing on tray 1.11 | Flat X (mm) | Normal tilt at centre |
+| Bearing on tray 1.12 | Flat X (mm) | Normal tilt at centre |
 |---|---:|---:|
 | Left spacebar | −28.946 | −5.254° |
 | F / V | −26.630 | −4.612° |
