@@ -259,18 +259,23 @@ def place_all(b):
     for k in design.KEYS:
         # The socket footprint is drawn from underneath. Use the same conversion for every seat.
         b.add(f"SW{k.ref}", (k.x, k.v), k.rot + 180)
-        b.add(f"D{k.ref}", k.pt(*routes.DIODE), k.rot)
+        diode = routes.diode(k)
+        b.add(f"D{k.ref}", k.pt(*diode), k.rot)
         exp = {"1": k.pt(-5, -3.75), "2": k.pt(0, -5.95)}
         for pad in b.fps[f"SW{k.ref}"].Pads():
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 assert math.dist(D(pad.GetPosition()), exp[pad.GetNumber()]) < 1e-3, k
-        assert math.dist(b.pad(f"D{k.ref}", 2), k.pt(routes.DIODE[0] + 1.65, routes.DIODE[1])) < 1e-3
+        assert math.dist(b.pad(f"D{k.ref}", 2), k.pt(diode[0] + 1.65, diode[1])) < 1e-3
     # --- everything else: ref -> (design position, orientation)
     for ref, (pos, ang) in routes.placement().items():
         b.add(ref, pos, ang)
-    mx, my = geo.MOD
-    assert math.dist(b.pad("U1", 55), geo.LD((mx - 3.75, my - 4.65))) < 1e-3
-    assert math.dist(b.pad("U1", 15), geo.LD((mx + 7.15, my + 4.8))) < 1e-3
+    # Check the actual flipped land pattern, including both staggered inner rows.
+    ux, uy = routes.RADIO
+    assert sorted(int(p.GetNumber()) for p in b.fps["U1"].Pads()) == sorted(design.MODULE_PADS)
+    for n, x, y in ((1, -5.03, 6.25), (11, 8.75, 4.44), (12, 6.90, 3.81),
+                    (25, 8.75, -4.45), (26, 6.40, -6.25), (28, 4.495, -4.40),
+                    (42, -4.395, -4.40), (43, -5.03, -6.25)):
+        assert math.dist(b.pad("U1", n), routes.M(ux+x, uy+y)) < 1e-3, n
     # --- mounting holes (board only)
     path = os.path.join(HW, "fatbee.pretty")
     for ref, pos in geo.DRILLED_SUPPORTS.items():

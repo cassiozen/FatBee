@@ -41,7 +41,7 @@ A slightly wider B key bridges the two halves of FatBee, making room for the spl
 | Low-profile Switches | Kailh Choc V1, hot-swappable |
 | Connectivity | USB-C and Bluetooth Low Energy |
 | Battery | Protected single-cell LiPo, onboard USB charging |
-| Controller | Raytac MDBT50Q-1MV2 (nRF52840) |
+| Controller | EBYTE E73-2G4M08S1C (nRF52840) |
 
 ## Building your own
 

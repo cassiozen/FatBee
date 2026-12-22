@@ -43,7 +43,8 @@ _LIBS = {}
 
 def _lib(name):
     if name not in _LIBS:
-        with open(os.path.join(kicad.share(), "symbols", name + ".kicad_sym")) as f:
+        folder = HW if name == "fatbee" else os.path.join(kicad.share(), "symbols")
+        with open(os.path.join(folder, name + ".kicad_sym")) as f:
             _LIBS[name] = {s[1]: s for s in find(sexpr.parse(f.read()), "symbol")}
     return _LIBS[name]
 
@@ -291,8 +292,8 @@ def matrix(s):
 
 def mcu(s):
     s.text("MCU", 10, 120, 2.5, True)
-    s.auto("U1", 56, 168, power=("GND",))
-    s.text("COL0 is on P0.09 (NFC1): firmware needs CONFIG_NFCT_PINS_AS_GPIOS=y.", 10, 215)
+    s.auto("U1", 56, 168, power=())
+    s.text("U1: EBYTE ceramic antenna variant. NFC1 and NFC2 unused.", 10, 215)
     s.text("RESET on P0.18, as on the nice!nano.  VDDH fed from VSYS, REG0 DC/DC through L1.", 10, 217)
 
     for i, ref in enumerate(("C1", "C2", "C3", "C4")):

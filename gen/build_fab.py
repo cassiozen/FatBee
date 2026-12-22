@@ -27,7 +27,6 @@ CPL_FIELDS = ["Designator", "Mid X", "Mid Y", "Rotation", "Layer"]
 UPLOAD = ("gerbers.zip", "bom.csv", "cpl.csv")
 # Use exact orderable part numbers where schematic values are generic.
 COMMENTS = {
-    "C5118826": "Raytac MDBT50Q-1MV2 nRF52840 chip antenna",
     "C165948": "HRO TYPE-C-31-M-12 USB-C receptacle",
     "C295747": "JST S2B-PH-SM4-TB(LF)(SN) 2-pin right-angle connector",
     "C14879": "Microchip MCP73831T-2ATI/OT 4.2V",

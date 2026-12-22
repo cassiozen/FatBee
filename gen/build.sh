@@ -33,6 +33,7 @@ if [ -z "${KICAD_CONFIG_HOME:-}" ]; then
 fi
 
 uv run --python 3.11 gen/build_plate.py
+"$py" gen/ebyte.py
 "$py" gen/build_sch.py
 "$py" gen/build_pcb.py
 "$py" gen/checks.py

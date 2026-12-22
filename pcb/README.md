@@ -1,16 +1,16 @@
-# FatBee PCB 2.4
+# FatBee PCB 2.5
 
 One thin board follows the curve of the [printed faceplate](../3d_print/README.md). It carries 69 Choc V1 hot-swap sockets, the nRF52840 controller, USB-C data and power, and a charger for a single protected LiPo cell. There's no separate controller board to plug in.
 
 **Prototype, not production tested.** 
 
-![Underside of PCB 2.4, USB connector at the top](../images/pcb-bottom.png)
+![Underside of PCB 2.5, USB connector at the top](../images/pcb-bottom.png)
 
-Viewed from underneath. Some parts, including the sockets, have no 3D model and appear as pads.
+Viewed from underneath. U1 and the sockets have no 3D model and appear as pads.
 
 ## Files
 
-- **Inspect:** [KiCad 10 project](fatbee.kicad_pro), [schematic](fatbee.kicad_sch), [board](fatbee.kicad_pcb), [PDF schematic](fab/schematic.pdf). Keep [the local footprints](fatbee.pretty/) and [library table](fp-lib-table) beside the project.
+- **Inspect:** [KiCad 10 project](fatbee.kicad_pro), [schematic](fatbee.kicad_sch), [board](fatbee.kicad_pcb), [PDF schematic](fab/schematic.pdf). Keep [the local footprints](fatbee.pretty/), [symbol](fatbee.kicad_sym) and both library tables beside the project.
 - **Order:** [Gerbers and drills](fab/gerbers.zip), [assembly BOM](fab/bom.csv), [placement file](fab/cpl.csv), [JLCPCB settings and inspection checklist](JLCPCB.md). Use files from the same commit.
 - **Modify:** [Generator guide](../gen/README.md). The [layout](../keyboard-layout.json) drives both the switch positions and the plate cutouts. The scripts overwrite the KiCad files.
 
@@ -22,7 +22,9 @@ Viewed from underneath. Some parts, including the sockets, have no 3D model and 
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
 | Matching prints | Faceplate **1.15** with tray **1.12**. No socket spacers for this prototype. |
 
-Compared with PCB 2.3, Tab through R moved 0.50 mm inward along the plate, and U through backslash, Caps through F and J through Enter moved 0.25 mm inward. T, Y, G and H stayed fixed. The switch references and electrical matrix are unchanged. The H9 locating hole and the bend relief beside U moved to clear the sockets.
+PCB 2.5 replaces the 2.4 controller with an **EBYTE E73-2G4M08S1C** ([C356849](https://jlcpcb.com/partdetail/C356849)). The 43-pad footprint and [GPIO map](#zmk-bring-up) are incompatible with 2.4. The key matrix, outline, mounting pattern, ports and case are unchanged. D5 moved 1.30 mm toward the typist to clear the new row tracks.
+
+The 13 × 18 mm module sits on the straight left wing. The ceramic antenna points away from USB toward Esc. Both layers are copper-free under the antenna and for 10 mm beyond its end. Keep metal, wiring and added shielding out of this area. Test BLE with the case closed and USB both connected and disconnected.
 
 Have the factory confirm it can handle this width at 0.6 mm, including temporary rails, fixturing and depanelization. The Gerber ZIP is all you need for bare boards. Switches, caps, stabilizers, fasteners and the cell are separate purchases.
 
@@ -74,7 +76,7 @@ SW71 carries both battery charge and discharge current. The [C&K PCM12SMTBR](htt
 
 ## First flash
 
-USB-C can supply power immediately. A **blank Raytac module needs SWD programming** before it can accept USB firmware updates. No tested FatBee bootloader or ZMK image ships with this revision.
+USB-C can supply power immediately. A **blank E73 needs SWD programming** before it can accept USB firmware updates. No tested FatBee bootloader or ZMK image ships with this revision.
 
 1. Leave the battery disconnected. Locate J3 between the utility column and the typing block. Use pogo pins or a temporary 2×2 header at 2.54 mm pitch. Follow the labels on the key side; the underside view is mirrored.
 2. Power the board from USB-C. Use an SWD probe that follows the target voltage: a blank module in this configuration can start at **1.8 V**. Connect VDD to the probe's voltage **reference**, not a power output. Don't drive the pins with a fixed 3.3 V probe.
@@ -94,10 +96,10 @@ USB-C can supply power immediately. A **blank Raytac module needs SWD programmin
 Use a **custom board definition**. Stock `nice_nano_v2` assigns external power control to P0.13, which FatBee uses for row 4. The following is a hardware map for the **5 × 15 matrix**, not a working firmware port. The six dots are unused positions.
 
 - `diode-direction = "col2row"`.
-- Rows 0-4: P0.22, P0.20, P0.17, P0.15, P0.13.
-- Cols 0-14: P0.09, P1.02, P0.25, P1.00, P0.23, P0.21, P0.19, P0.16, P0.14, P0.12, P0.11, P1.08, P0.07, P0.05, P0.26.
-- LED P0.27 (active high). Reset P0.18.
-- `CONFIG_NFCT_PINS_AS_GPIOS=y` (COL0 is on NFC1).
+- Rows 0-4: P0.20, P0.17, P0.15, P0.24, P0.13.
+- Cols 0-14: P1.06, P1.04, P1.02, P1.00, P0.22, P0.07, P0.12, P0.04, P0.08, P0.06, P0.26, P0.30, P0.31, P0.29, P0.02.
+- LED P1.09 (active high). Reset P0.18. Leave NFC1/NFC2 unused.
+- Use standard drive for the low-frequency GPIOs. Disable conflicting UART, QSPI and trace functions.
 - VDDH mode: REGOUT0 = 3.3 V, `CONFIG_BOARD_ENABLE_DCDC_HV=y` (L1 fitted). Battery: `zmk,battery-nrf-vddh`.
 - 32.768 kHz crystal fitted.
 
