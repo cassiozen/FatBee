@@ -5,15 +5,15 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Part | Print mesh | CAD | Overall size in mm |
 |---|---|---|---|
 | Faceplate 1.14 | [3MF](faceplate.3mf) | [STEP](faceplate.step) | 305.6 × 131.01 × 16.52 |
-| Tray 1.11 | [3MF](tray.3mf) | [STEP](tray.step) | 315 × 211.72 × 24.16 |
+| Tray 1.12 | [3MF](tray.3mf) | [STEP](tray.step) | 315 × 211.72 × 29.08 |
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.14 and tray 1.11** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.14 and tray 1.12** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
-Tray 1.11 widens the tray and palm rest by 2.5 mm on each side. The side margins extend 4.7 mm beyond the faceplate. The palm rest retains 40% of the tenting at the front edge (2.19° per wing). The palm rest depth, side taper and 8 mm rear lift are unchanged. Tray 1.10 fits the same faceplate and PCB.
+Tray 1.12 raises the palm rest by 2.5 mm at the front and about 5 mm next to the keys. At 80 mm either side of centre, the surface slopes up 8.3° toward the keys and ends about 6.6 mm above the faceplate. The gap to the key tops depends on your caps. The footprint, 2.19° front tilt per wing and 8 mm rear lift are unchanged from tray 1.11, which fits the same faceplate and PCB.
 
-![Front, side and underside profiles of the assembled case](../images/profile.png)
+![Earlier case profile with a lower palm rest](../images/profile.png)
 
 ## Before the full print
 
