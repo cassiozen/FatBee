@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "fatbee")(type "KiCad")(uri "${KIPRJMOD}/fatbee.kicad_sym")(options "")(descr "FatBee project symbols"))
+)

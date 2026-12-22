@@ -45,7 +45,7 @@ SIX_TY = ((-3.0, 20.35), (2.0, 20.35))
 CENTRE_POST = (0, -42)
 CENTRE_WINDOW = 8.60     # routed, for the existing Ø6 plate support
 
-# nRF52840 module on the left half, left-local frame, antenna pointing west.
+# Left routing datum. U1 is offset by routes.RADIO, antenna pointing west.
 MOD = (-38.4 - layout.PITCH_X, 45.05)
 
 

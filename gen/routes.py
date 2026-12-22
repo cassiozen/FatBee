@@ -6,7 +6,7 @@ import design
 import layout
 from router import BOTH, B, F, Grid, rot
 
-DIODE = (1.45, 4.6)      # diode centre in key-local coords (x right, y toward the rear)
+RADIO = (-3.0, -0.35)    # U1 body centre relative to the left routing datum
 KEY = {k.name: k for k in design.KEYS}
 SERVICE = {"J3": (-123.55, 46.36), "SW70": (-122.8, 12.35)}
 CHARGER = (61.0, 51.9)
@@ -23,6 +23,11 @@ POWER = (POWER_X, geo.rear(POWER_X) - POWER_INSET / math.cos(math.radians(geo.RE
 
 def landing(x, y):
     return x + geo.SHIFT_X, y + geo.SHIFT_Y
+
+
+def diode(key):
+    # Move D5 down to clear the row bus below the E73.
+    return (1.45, 3.3 if key.name == "3" else 4.6)
 
 
 def M(x, y):
@@ -42,17 +47,17 @@ def placement():
     cx, cv = CHARGER
     return {
         # RF, high-voltage rail and crystal stay tightly grouped around the module.
-        "U1": (M(0, 0), -90 + a),
-        "C4": (M(12.2, -4.82), 180 + a),
-        "L1": (M(9.6, -2.2), 90 + a),
-        "C1": (M(12.2, -2.60), a),
-        "C2": (M(12.2, -1.1), a),
-        "C3": (M(9.6, 0.39), a),
-        "Y1": (M(9.5, 2.93), 90 + a),
-        "C5": (M(11.6, 4.05), a),
-        "C6": (M(11.6, 1.55), a),
-        "R8": (M(9.3, 5.75), a),
-        "D70": (M(11.8, 5.75), 180 + a),
+        "U1": (M(*RADIO), -90 + a),
+        "C4": (M(8.45, -6.30), 180 + a),
+        "L1": (M(8.25, -3.35), 90 + a),
+        "C1": (M(11.15, -3.40), a),
+        "C2": (M(11.15, -1.65), a),
+        "C3": (M(8.10, -0.55), a),
+        "Y1": (M(8.35, 3.46), 90 + a),
+        "C5": (M(10.55, 4.6), a),
+        "C6": (M(10.55, 2.32), a),
+        "R8": (M(10.15, 0.55), a),
+        "D70": (M(12.65, 0.55), 180 + a),
         "J3": (SERVICE["J3"], 0),
         "SW70": (SERVICE["SW70"], 0),
         # Flat centre facet: put USB protection close to the receptacle.
@@ -89,11 +94,9 @@ COL_V = {k: 43.97 + 0.41 * (k - 7) for k in range(7, 15)}
 GND_TIE_R = landing(18.3, 41.5)
 
 # --- left hand-over (module-relative): where each row lane meets its F.Cu trunk
-ROW_LANE = {1: -9.00, 2: -8.39, 3: -7.78, 4: -7.17}
+ROW_LANE = {0: -10.95, 1: -10.35, 2: -9.77, 3: -9.19, 4: -8.61}
 ROW_TVIA = {1: 5.4, 2: 6.1, 3: 6.8, 4: 7.5}
-# vias under the module for the inner pad row, staggered to keep 0.2 between neighbours
-VIA_Y = {36: -2.9, 38: -2.1, 40: -2.9, 42: -2.1, 43: -2.75, 45: -3.05, 47: -2.75, 49: -2.1, 50: -2.9, 52: -2.1}
-COMB_X = {29: 5.4, 27: 4.6, 25: 5.4, 23: 4.6, 21: 5.4, 19: 4.6}
+SOUTH_VIA = -3.65
 # outermost column lane behind the top row
 NB_TOP = {z: geo.row_y(z, 0) + geo.TOP_ROW_BAND - 0.45 for z in "LR"}
 
@@ -193,7 +196,7 @@ def matrix_rows(c):
     b = c.b
     for k in design.KEYS:
         # switch pad 2 -> diode anode, straight between the centre hole and the side hole
-        c.line(B, f"K{k.ref}", [k.pt(DIODE[0] + 1.65, -5.95), b.pad(f"D{k.ref}", 2)], WD)
+        c.line(B, f"K{k.ref}", [k.pt(diode(k)[0] + 1.65, -5.95), b.pad(f"D{k.ref}", 2)], WD)
     c.row_end = {}
     for zone, ang in (("L", geo.ANG_L), ("R", geo.ANG_R)):
         for r in range(layout.NROWS):
@@ -216,6 +219,10 @@ def matrix_rows(c):
                 path += [(jx + dx, y + dy) for dx, dy in
                          ((-5.5, 0), (-4, -1.5), (-4, -5.5), (-2.5, -7),
                           (2.5, -7), (4, -5.5), (4, -1.5), (5.5, 0))]
+                # Dip below the four new row lanes between D5 and D6.
+                mx, my = geo.MOD
+                path += [(mx+x, my+v) for x, v in ((-2.55, y-my), (-1.26, ROW_LANE[0]),
+                                                   (13.45, ROW_LANE[0]), (14.74, y-my))]
             if r == 4:
                 # Pass between the moving stem and the wire-clip relief under the outer stab.
                 # Extend the flat run past the clip so the 45° return clears the fixed Ø2 stop.
@@ -279,12 +286,12 @@ def stairs(c):
     al = geo.ANG_L
     mx, my = geo.MOD
     for k in (q for q in design.KEYS if q.zone == "L" and q.row == 0 and q.col < 5):
-        y = NB_TOP["L"] - 1.40 - 0.45 * k.col
+        y = NB_TOP["L"] - 1.70 - 0.45 * k.col
         pad = design.COL_PADS[k.col]
         px = mx + rel(c.b.pad("U1", pad))[0]
         p = loc(k, -5, -3.75, al)
         pts = [p, (p[0] + 1.5, p[1] + 1.5), (p[0] + 1.5, y)]
-        pts += [(px, y), (px, my + VIA_Y[pad])]
+        pts += [(px, y), (px, my + SOUTH_VIA)]
         c.line(F, f"COL{k.col}", [geo.LD(q) for q in pts])
     for col, (pts, xe) in col_turns().items():
         c.line(F, f"COL{col}", [geo.RD(q) for q in pts] + [(xe, COL_V[col] + geo.SHIFT_Y)])
@@ -436,120 +443,119 @@ def controller(c):
         px, py = lport(v)
         return [(px, py), (turn, py), (turn - (py - y), y)]
 
-    for r in (1, 2, 3, 4):
-        y = ROW_LANE[r]
-        p = U(design.ROW_PADS[r])
-        ln(B, f"ROW{r}", drop(ROW_V[r], y, 18.95 - 0.18 * r) + [(p[0], y), p])
-        via(f"ROW{r}", (ROW_TVIA[r], y))
-    x0, x1, yl = c.row_end[("L", 0)]
-    ex, ey = loc(KEY["4"], 0.6, 0, geo.ANG_L)[0] - mx, yl - my
+    # The first three rows escape on the front, then join the same rear
+    # lanes as the two outer castellations. Keep vias off all hidden pads.
+    for n in range(28, 43, 2):
+        net, p = design.MODULE_NETS[n], U(n)
+        q = (p[0], SOUTH_VIA)
+        ln(B, net, [p, q])
+        via(net, q)
+    for r, n in enumerate(design.ROW_PADS):
+        y, p, net = ROW_LANE[r], U(n), f"ROW{r}"
+        if r < 3:
+            ln(F, net, [(p[0], SOUTH_VIA), (p[0], y)])
+            via(net, (p[0], y))
+        else:
+            ln(B, net, [(p[0], y), p])
+        if r:
+            ln(B, net, drop(ROW_V[r], y, 18.95 - 0.18*r) + [(p[0], y)])
+            via(net, (ROW_TVIA[r], y))
+    ex = loc(KEY["4"], 0.6, 0, geo.ANG_L)[0] - mx
+    ey = c.row_end[("L", 0)][2] - my
     px, py = lport(ROW_V[0])
     ln(B, "ROW0", [(px, py), (px, ey + px - ex), (ex, ey)])
-    p = U(design.ROW_PADS[0])
-    ln(B, "ROW0", [(p[0], ey), p])
-    # --- USB data
-    for net, n, y, turn in (("USB_DP", 35, -6.56, 18.05), ("USB_DN", 34, -6.15, 17.88)):
+
+    # USB stays on B.Cu from the TVS to the two outer pads.
+    for net, n, y, turn in (("USB_DP", 31, -8.04, 18.05), ("USB_DN", 29, -7.65, 17.88)):
         p = U(n)
         ln(B, net, drop(USB_V[net], y, turn) + [(p[0], y), p])
-    # --- power: VBUS detect, VDDH supply, DC/DC inductor, decoupling
-    c41, c42, c11, l11, l12 = R("C4", 1), R("C4", 2), R("C1", 1), R("L1", 1), R("L1", 2)
-    ln(B, "GND", drop(GNDA_V, -5.69, 17.68) + [(c42[0], -5.69), c42, (U(33)[0], c42[1]), U(33)], 0.3)
-    ln(B, "GND", [(8.25, c42[1]), (8.25, -5.32)], 0.3)
-    via("GND", (8.25, -5.32))
-    ln(B, "VBUS", drop(VBUS_V, c41[1], 17.4) + [c41], 0.4)
-    p = U(32)
-    ln(B, "VBUS", [p, (8.0, p[1]), (8.08, -4.08), (10.55, -4.08), (10.67, -3.96), (12.115, -3.96), c41], 0.2)
-    p = U(30)
-    ln(B, "VSYS", drop(VSYS_V, -3.64, 17.1) + [(12.65, -3.64), (12.17, -3.16), (11.985, -3.16), c11, (c11[0], p[1])], 0.35)
-    ln(B, "VSYS", [(c11[0], p[1]), p], 0.3)
-    p = U(31)
-    ln(B, "DCCH", [p, (l11[0] - 0.3, p[1])], 0.25)
-    p = U(28)
-    ln(B, "VDD", [p, (l12[0] - 0.3, p[1])], 0.25)
-    ln(B, "VDD", [l12, R("C2", 1)], 0.3)
-    ln(B, "VDD", [(R("C3", 1)[0], l12[1]), R("C3", 1)], 0.25)
-    # --- 32 kHz crystal, LED
-    for n, ref, cap, dy in ((17, 1, "C5", 0.6), (18, 2, "C6", -0.6)):
-        p, y1 = U(n), R("Y1", ref)
-        ln(B, f"XL{ref}", [p, (7.95, p[1]), (8.55, p[1] + dy), (8.9, p[1] + dy)])
-        ln(B, f"XL{ref}", [y1, R(cap, 1)])
-    p, r8 = U(16), R("R8", 1)
-    ln(B, "LED", [p, (7.9, p[1]), (7.9, 5.2), (7.9 + r8[1] - 5.2, r8[1]), r8])
+
+    # High-voltage input through the middle of L1; short DCCH and VDD loop.
+    l1, l2 = R("L1", 1), R("L1", 2)
+    ln(B, "DCCH", [U(25), (7.1, -4.8), (7.488, l1[1]), l1], 0.35)
+    ln(B, "VDD", [U(19), (7.62, -0.99), R("C3", 1)], 0.35)
+    ln(B, "VDD", [(7.62, -0.99), (8.25, -1.62), l2], 0.35)
+    ln(B, "VDD", [l2, (9.2, l2[1]), (9.838, -1.65), R("C2", 1)], 0.35)
+    ln(B, "VSYS", [U(23), (7.05, -3.53), (7.23, -3.35), R("C1", 1)], 0.3)
+    ln(B, "VSYS", drop(VSYS_V, -4.5, 17.1) + [(10.98, -4.5), (10.375, -3.895), R("C1", 1)], 0.4)
+    ln(B, "VBUS", drop(VBUS_V, -5.55, 17.4) + [(9.975, -5.55), R("C4", 1)], 0.35)
+    ln(B, "VBUS", [U(27), (2.13, -5.82), (2.42, -5.53), (8.455, -5.53), R("C4", 1)])
+    ln(B, "GND", drop(GNDA_V, -7.08, 17.68) + [(10.1, -7.08), (10.02, -7.16),
+                                                (7.675, -7.16), R("C4", 2)], 0.3)
+    via("GND", (10.1, -7.08))
+    for n, q in ((21, (7.05, -2.26)), (24, (3.0, -4.16)), (5, (-2.95, 4.3))):
+        ln(B, "GND", [U(n), q], 0.3)
+        via("GND", q)
+    ln(B, "GND", [R("C1", 2), R("C2", 2), (13.437, -1.65), R("D70", 1)], 0.3)
+    ln(B, "GND", [(13.437, -1.65), (14.35, -1.65), (16.7, 0.7)], 0.35)
+    ln(B, "GND", [R("C5", 2), R("C6", 2), (13.437, 2.32), R("D70", 1)], 0.3)
+    ln(B, "GND", [R("C3", 2), (10.58, -0.55), (11.68, -1.65)], 0.25)
+    # Short return across the VDD trace to U1.21, between COL7 and COL8.
+    via("GND", (9.05, -1.24))
+    ln(B, "GND", [(9.05, -1.24), (9.05, -0.55)], 0.3)
+    ln(F, "GND", [(7.05, -2.26), (8.03, -2.26), (9.05, -1.24)], 0.3)
+    for n, ref, cap in ((11, 1, "C5"), (13, 2, "C6")):
+        p, q = U(n), R("Y1", ref)
+        ln(B, f"XL{ref}", [p, (6.85, p[1]), (6.85 + abs(q[1]-p[1]), q[1]), q, R(cap, 1)])
+    ln(B, "LED", [U(17), (7, 0.28), (7.27, 0.55), R("R8", 1)])
     ln(B, "LED_A", [R("R8", 2), R("D70", 2)])
-    # --- columns 9..14: east inner pads -> via comb -> F.Cu -> strap lane
-    for n, vx in COMB_X.items():
-        net = design.MODULE_NETS[n]
+
+    # East inner row and rear castellations feed a monotonic column fan.
+    for col in range(5, 15):
+        n, net = design.COL_PADS[col], f"COL{col}"
         p = U(n)
-        ln(B, net, [p, (vx, p[1])])
-        via(net, (vx, p[1]))
-        col = int(net[3:])
-        y = -4.15 + 0.45 * (col - 7)
-        ln(F, net, drop(COL_V[col], y, 18.5 - 0.22 * (col - 7)) +
-           [(9.5 + p[1] - y, y), (9.5, p[1]), (vx, p[1])])
-    # --- south inner pads: via under the module
-    for n, vy in VIA_Y.items():
-        net = design.MODULE_NETS[n]
-        p = U(n)
-        ln(B, net, [p, (p[0], vy)])
-        via(net, (p[0], vy))
-    y7 = -4.15
-    for col in (7, 8):
-        y = y7 + 0.45 * (col - 7)
-        p = U(design.COL_PADS[col])
-        ln(F, f"COL{col}", drop(COL_V[col], y, 18.5 - 0.22 * (col - 7)) +
-           [(p[0], y), (p[0], VIA_Y[design.COL_PADS[col]])])
-    for col in (5, 6):
-        p = rel(KEY[str(col-1)].pt(-5, -3.75))
-        n = design.COL_PADS[col]
-        y = -6.05 if col == 5 else -4.7
-        x = U(n)[0]
-        pts = [p, (p[0] + 1.5, p[1] + 1.5)]
-        if col == 6:
-            pts += [(p[0] + 1.5, COL6_TAP[1]), COL6_TAP, (16.1, y)]
+        q = (2.87, p[1]) if col <= 10 else (p[0], 4.38)
+        via(net, q)
+        ln(B, net, [p, q])
+        if col < 7:
+            key = rel(KEY[str(col-1)].pt(-5, -3.75))
+            y = -6.35 if col == 5 else -5.70
+            pts = [key, (key[0]+1.5, key[1]+1.5)]
+            if col == 6:
+                pts += [(key[0]+1.5, COL6_TAP[1]), COL6_TAP, (17.1, y)]
+            else:
+                pts += [(key[0]+1.5, y)]
+            ln(F, net, pts + [(q[0]+q[1]-y, y), q])
         else:
-            pts += [(p[0] + 1.5, y), (7.3, y), (6.6, y + 0.7)]
-            y += 0.7
-        ln(F, f"COL{col}", pts + [(x, y), (x, VIA_Y[n])])
-    # --- ground
-    p55, p15, p1, p2 = U(55), U(15), U(1), U(2)
-    ln(B, "GND", [p55, (p55[0], 0.2), (-2.3, 0.2), (-2.3, 3.0), (p2[0], 3.0 + (-2.3 - p2[0])), p2])
-    ln(B, "GND", [p15, (p15[0], 5.55), (p1[0], 5.55), p1], 0.3)
-    ln(B, "GND", [(p2[0], 5.55), p2], 0.3)
-    ln(B, "GND", [(p15[0], 5.55), (p15[0], 6.65), (18.3, 6.65), (18.3, 0.7)], 0.3)
-    c12, c22, c32, c62, c52, d70 = R("C1", 2), R("C2", 2), R("C3", 2), R("C6", 2), R("C5", 2), R("D70", 1)
-    ln(B, "GND", [c12, c22], 0.3)
-    ln(B, "GND", [(c12[0], -2.1), (14.4, -2.1), (17.2, 0.7), (18.3, 0.7)], 0.3)
-    ln(B, "GND", [(16.7, 0.7), (17.2, 0.7)], 0.3)
-    ln(B, "GND", [c32, (c62[0], c32[1]), c62, c52, (c52[0], d70[1] - (d70[0] - c52[0])), d70, (d70[0], 6.65)], 0.3)
+            y = -4.9 + 0.46*(col-7)
+            level = q[1] + max(0, col-11)*0.58
+            diagonal = 3.8 if col == 7 else 8.66 + 0.64*(col-8)
+            ln(F, net, drop(COL_V[col], y, 18.5 - 0.22*(col-7)) +
+               [(diagonal-y, y), (diagonal-level, level), (q[0]+level-q[1], level), q])
 
 
 def service(c):
-    """Service strip between the macro keys and the left end of the typing block."""
+    """Programming strip: pass below the antenna, never through the RF exclusion."""
     pad = c.b.pad
+
     def S(x, y):
         return M(x + layout.PITCH_X - 2, y)
-    # The antenna keep-out separates the service-side pour from the radio.
-    # Carry its return alongside SWDCLK and rejoin both pours west of the antenna.
-    tie = M(-20, -4.65)
-    # U1 also has its own keep-out down to local y=-6.2, starting at x=-4.
-    c.line(B, "GND", [pad("U1", 55), M(-3.75, -6.26), M(-3.95, -6.46),
-                      M(-18.19, -6.46), tie], 0.25)
-    c.via("GND", tie)
-    # Keep both programming signals on the socket side around the antenna.
-    for name, pin, y in (("SWDCLK", 53, -6.97), ("SWDIO", 51, -7.60)):
+
+    for name, pin, y, end in (("SWDCLK", 39, -7.78, -6.97), ("SWDIO", 37, -8.33, -7.60)):
         x = rel(pad("U1", pin))[0]
-        c.line(B, name, [pad("U1", pin), M(x, y + 1), M(x - 1, y), S(-58, y),
-                         S(-60, y + 2), S(-79, y + 2), S(-81, y), S(-82, y)])
-    # Reach the upper pin first; otherwise the clock blocks the data lane.
+        c.line(B, name, [pad("U1", pin), M(x, y+0.25), M(x-0.25, y), M(-23, y),
+                         M(-23-end+y, end), S(-58, end), S(-60, end+2), S(-79, end+2),
+                         S(-81, end), S(-82, end)])
     c.go(c.gl, "SWDIO", (B, S(-82, -7.60)), (B, pad("J3", 2)), layers=(B,))
     c.go(c.gl, "SWDCLK", (B, S(-82, -6.97)), (B, pad("J3", 4)), layers=(B,))
-    # VDD is only the probe's target voltage sense. Keep it and reset above COL0.
-    x = rel(pad("U1", 40))[0]
-    c.line(F, "RESET", [M(x, VIA_Y[40]), M(x, -1.96), M(2.77, -1.38), M(-2.42, -1.38),
-                        M(-2.98, -1.94), M(-2.98, -6.25), M(-3.69, -6.96), S(-78, -6.96)])
-    c.go(c.gl, "VDD", (B, pad("C2", 1)), (F, M(-3.47, -3)))
-    c.line(F, "VDD", [M(-3.47, -3), M(-3.47, -5.87), M(-4.06, -6.46), S(-56, -6.46),
-                      S(-57, -5.46), S(-78, -5.46)])
+
+    # Hop over VBUS to reach the gap between the south and east via rows.
+    a, b = M(4.45, -6.6), M(1.47, -2.67)
+    c.line(B, "RESET", [pad("U1", 26), a])
+    c.via("RESET", a)
+    c.line(F, "RESET", [a, M(2.16, -4.31), M(2.16, -3.36), b])
+    c.via("RESET", b)
+    # VDD is a sense line only. Both low-speed traces run behind the inner row.
+    sense, reset = M(-8.24, -2.02), M(-7.70, -2.67)
+    c.line(B, "VDD", [pad("U1", 19), M(4.65, -0.99), M(4.65, -4.99), M(2.21, -4.99),
+                      M(2.21, -2.38), M(1.85, -2.02), sense])
+    c.line(B, "RESET", [b, reset])
+    c.via("VDD", sense)
+    c.via("RESET", reset)
+    c.line(F, "VDD", [sense, M(-8.49, -2.27), M(-8.49, -7.05), M(-23, -7.05),
+                      M(-23.59, -6.46), S(-56, -6.46), S(-57, -5.46), S(-78, -5.46)])
+    c.line(F, "RESET", [reset, M(-8.02, -2.99), M(-8.02, -7.44), M(-23.25, -7.44),
+                        M(-23.73, -6.96), S(-78, -6.96)])
     c.go(c.gl, "VDD", (F, S(-78, -5.46)), (None, pad("J3", 1)))
     c.go(c.gl, "RESET", (F, S(-78, -6.96)), (B, pad("SW70", 1)))
 
@@ -629,8 +635,8 @@ def spine_links(c):
 
 def antenna():
     """Copper-free region under the antenna and extending 10 mm past its west end."""
-    # Bevel only outside the module body so the service traces can pass its grounded end.
-    return [M(-17.75, -5.95), M(-4.55, -5.95), M(-3.95, -5.3), M(-3.95, 9.0), M(-17.75, 9.0)]
+    x, y = RADIO
+    return [M(x+dx, y+dy) for dx, dy in ((-19, -6.5), (-5.65, -6.5), (-5.65, 10), (-19, 10))]
 
 
 def keepouts():
@@ -659,7 +665,7 @@ def _inside(p, poly):
 
 def stitch(c, blocked):
     """GND vias tying the two pours together wherever both layers are free. blocked(p): under a part."""
-    keep = [k[1] for k in keepouts()] + [[M(-8.4, -5.9), M(8.4, -5.9), M(8.4, 5.9), M(-8.4, 5.9)]]
+    keep = [k[1] for k in keepouts()] + [[M(-13, -8), M(7, -8), M(7, 7), M(-13, 7)]]
     ex, ey = layout.PITCH_X / 2, layout.PITCH_Y / 2
     cands = []
     for k in design.KEYS:

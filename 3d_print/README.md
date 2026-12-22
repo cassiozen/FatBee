@@ -9,7 +9,7 @@ There are **two parts**. The switches clip into the curved faceplate. The palm r
 | Switch clip sample | [STL](switch-fit-test.stl) | | 22 × 22 × 2.4 |
 | Optional spacebar sample | [STL](spacebar-fit-test.stl) | | 40 × 22 × 1.1 |
 
-Use **faceplate 1.15 and tray 1.12** with [PCB 2.4](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
+Use **faceplate 1.15 and tray 1.12** with [PCB 2.5](../pcb/README.md). The [assembly STEP](assembly.step) shows the two printed solids together for inspection, not a third part to print.
 
 Tray 1.12 raises the palm rest by 2.5 mm at the front and about 5 mm next to the keys. At 80 mm either side of centre, the surface slopes up 8.3° toward the keys and ends about 6.6 mm above the faceplate. The gap to the key tops depends on your caps. The footprint, 2.19° front tilt per wing and 8 mm rear lift are unchanged from tray 1.11, which fits the same faceplate and PCB.
 
@@ -51,7 +51,7 @@ The six screw bosses and five tall tips support the **faceplate**. The 38 shorte
 
 Most short posts serve one or two sockets. Check fit and flex especially where three sockets share a post: `1`, `2` and `Q` on the left, and right bracket, backslash and Enter on the right.
 
-The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.4. Recheck this clearance before using a rerouted board.
+The stop faces bear on laminate beside the sockets, clear of solder joints and the full copper rings of tented vias. The layout reserves at least 1 mm to the nearest via ring on PCB 2.5. Recheck this clearance before using a rerouted board.
 
 Stops beside `0`, `O`, `P`, `L` and `J` surround the battery bay. **K is directly over the cell and has no local stop.** Never use the cell as backing.
 

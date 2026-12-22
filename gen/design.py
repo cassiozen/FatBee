@@ -8,7 +8,7 @@ from collections import OrderedDict
 import layout
 
 NS = uuid.UUID("6f2c1d0e-fa7b-4bee-9000-000000000000")
-REV, DATE = "2.4", "2026-12-20"
+REV, DATE = "2.5", "2026-12-22"
 PLATE_REV = "1.15"  # straight, full-height clip pockets
 MOUNT_REV = "2.4"   # H9 clears the R socket
 
@@ -19,25 +19,24 @@ def sym_uuid(ref):
 
 KEYS = layout.load_keys()
 
-# nRF52840 pin on each MDBT50Q-1MV2 pad
+# EBYTE E73-2G4M08S1C manual §3. Expand AIN and NFC aliases to Nordic GPIOs.
 MODULE_PADS = {
-    1: "GND", 2: "GND", 3: "P1.10", 4: "P1.11", 5: "P1.12", 6: "P1.13", 7: "P1.14", 8: "P1.15", 9: "P0.03",
-    10: "P0.29", 11: "P0.02", 12: "P0.31", 13: "P0.28", 14: "P0.30", 15: "GND", 16: "P0.27", 17: "P0.00",
-    18: "P0.01", 19: "P0.26", 20: "P0.04", 21: "P0.05", 22: "P0.06", 23: "P0.07", 24: "P0.08", 25: "P1.08",
-    26: "P1.09", 27: "P0.11", 28: "VDD", 29: "P0.12", 30: "VDDH", 31: "DCCH", 32: "VBUS", 33: "GND",
-    34: "D-", 35: "D+", 36: "P0.14", 37: "P0.13", 38: "P0.16", 39: "P0.15", 40: "P0.18", 41: "P0.17",
-    42: "P0.19", 43: "P0.21", 44: "P0.20", 45: "P0.23", 46: "P0.22", 47: "P1.00", 48: "P0.24", 49: "P0.25",
-    50: "P1.02", 51: "SWDIO", 52: "P0.09", 53: "SWDCLK", 54: "P0.10", 55: "GND", 56: "P1.04", 57: "P1.06",
-    58: "P1.07", 59: "P1.05", 60: "P1.03", 61: "P1.01",
+    1: "P1.11", 2: "P1.10", 3: "P0.03", 4: "P0.28", 5: "GND", 6: "P1.13",
+    7: "P0.02", 8: "P0.29", 9: "P0.31", 10: "P0.30", 11: "P0.00/XL1", 12: "P0.26",
+    13: "P0.01/XL2", 14: "P0.06", 15: "P0.05", 16: "P0.08", 17: "P1.09", 18: "P0.04",
+    19: "VDD", 20: "P0.12", 21: "GND", 22: "P0.07", 23: "VDDH", 24: "GND", 25: "DCCH",
+    26: "P0.18/RESET", 27: "VBUS", 28: "P0.15", 29: "D-", 30: "P0.17", 31: "D+",
+    32: "P0.20", 33: "P0.13", 34: "P0.22", 35: "P0.24", 36: "P1.00", 37: "SWDIO",
+    38: "P1.02", 39: "SWDCLK", 40: "P1.04", 41: "P0.09_NFC1", 42: "P1.06", 43: "P0.10_NFC2",
 }
 
-# Pads picked by position for a planar fan-out: rows on outer pads, columns on inner pads (via under
-# the module). Reset on P0.18 as on the nice!nano.
-ROW_PADS = [46, 44, 41, 39, 37]                                  # ROW0..ROW4
-COL_PADS = [52, 50, 49, 47, 45, 43, 42, 38, 36, 29, 27, 25, 23, 21, 19]   # COL0..COL14
-MODULE_NETS = {1: "GND", 2: "GND", 15: "GND", 33: "GND", 55: "GND",
-               17: "XL1", 18: "XL2", 28: "VDD", 30: "VSYS", 31: "DCCH", 32: "VBUS",
-               34: "USB_DN", 35: "USB_DP", 16: "LED", 40: "RESET", 51: "SWDIO", 53: "SWDCLK"}
+# Inner pads escape through tented vias. Both NFC pins stay unused.
+ROW_PADS = [32, 30, 28, 35, 33]
+COL_PADS = [42, 40, 38, 36, 34, 22, 20, 18, 16, 14, 12, 10, 9, 8, 7]
+MODULE_NETS = {5: "GND", 21: "GND", 24: "GND", 11: "XL1", 13: "XL2", 19: "VDD",
+               23: "VSYS", 25: "DCCH", 27: "VBUS", 29: "USB_DN", 31: "USB_DP",
+               17: "LED", 26: "RESET", 37: "SWDIO", 39: "SWDCLK"}
+assert len(set(ROW_PADS + COL_PADS + list(MODULE_NETS))) == 5 + 15 + len(MODULE_NETS)
 for _i, _p in enumerate(ROW_PADS):
     MODULE_NETS[_p] = f"ROW{_i}"
 for _i, _p in enumerate(COL_PADS):
@@ -65,8 +64,9 @@ for k in KEYS:
          lcsc="C81598")
 
 # --- controller
-part("U1", "MDBT50Q-1MV2", "RF_Module:Raytac_MDBT50Q", "RF_Module:MDBT50Q-1MV2",
-     {str(p): MODULE_NETS.get(p) for p in MODULE_PADS}, lcsc="C5118826", desc="Raytac nRF52840 module, chip antenna")
+part("U1", "E73-2G4M08S1C", "fatbee:E73-2G4M08S1C", "fatbee:E73-2G4M08S1C",
+     {str(p): MODULE_NETS.get(p) for p in MODULE_PADS}, lcsc="C356849",
+     desc="EBYTE E73-2G4M08S1C nRF52840 ceramic antenna")
 _passive("L1", "10uH", "0805", {"1": "DCCH", "2": "VDD"}, "C88173")         # REG0 DC/DC
 _passive("C1", "10uF", "0603", {"1": "VSYS", "2": "GND"}, "C19702")         # VDDH
 _passive("C2", "10uF", "0603", {"1": "VDD", "2": "GND"}, "C19702")

@@ -589,6 +589,13 @@ def check_hardware(tray, upper):
     assert tray.intersect(cq.Compound.makeCompound(sockets)).Volume() < 1e-6, "socket interference"
     print(f"{len(sockets)} socket envelopes clear with 0.5 mm lateral allowance")
 
+    # The local footprint has no vendor STEP. Check U1 at its actual angle,
+    # allowing 0.5 mm on every side and 3.5 mm below the PCB (3.1 mm max body).
+    radio = cq.Solid.makeBox(14, 3.5, 19, (-7, 0, -9.5)).moved(plate.port_frame("U1").location)
+    assert tray.intersect(radio).Volume() < 1e-6, "E73 fouls tray"
+    assert upper.intersect(radio).Volume() < 1e-6, "E73 fouls plate"
+    print("E73 envelope clear of tray and plate")
+
     # Retain the larger rectangular guard under the left Shift overhang.
     key = geo.LEFT_SHIFT
     shift = plate.frame(key.u, key.v, key.rot, False)
