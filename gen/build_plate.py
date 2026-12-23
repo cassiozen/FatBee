@@ -23,7 +23,8 @@ NAME = "faceplate"
 STOCK = 1.1                     # uniform switch and stabilizer seat thickness
 WEB = 2.4                       # ribs between the underside pockets
 CONTACT = 2.1                   # original screw boss and post depth, measured from the top
-CLIP_SPAN, CLIP_LENGTH = 16.8, 16.0  # one full-height pocket, straight along both clip sides
+CLIP_SPAN = 16.8                # underside relief extends 1.5 mm past each clip side
+SEAT_LENGTH = 16.0             # upper spotface still supports the switch across the bend
 PIN_RADIUS, CENTRE_RADIUS = 0.75, 3.0
 RIM = 3.8                       # flange depth below the continuous top; also sets tray ledge
 RIM_WIDTH = 3.4
@@ -177,7 +178,8 @@ def tools():
 
 
 def clip_pocket():
-    return rounded(CLIP_SPAN, CLIP_LENGTH, -5, -STOCK, 1)
+    # Match the opening's height and corner radius; only widen it along local X.
+    return rounded(CLIP_SPAN, layout.CUT[1], -5, -STOCK)
 
 
 def export_switch_coupon():
@@ -215,7 +217,7 @@ def build():
     def seat(plane, space, transition):
         # Face both sides to preserve clip thickness where the base is curved.
         # Bridge both stabs and the switch with one rigid flat, including the wire.
-        w, h, y = (33, 17.6, 0.75) if space else (CLIP_SPAN, CLIP_LENGTH, 0)
+        w, h, y = (33, 17.6, 0.75) if space else (CLIP_SPAN, SEAT_LENGTH, 0)
         if space:
             lands.append(rounded(w, h, -STOCK, 0, 1, y=y).moved(plane.location))
         if transition or space:
@@ -324,7 +326,7 @@ def check_seats(mesh, features):
         if ":" not in name:
             space = name in ("LSPC", "RSPC")
             # Check both ends of the straight pocket walls; spacebars have a wire channel.
-            samples = (-3.9, 0, 3.9) if space else (-6.9, -3.9, 0, 3.9, 6.9)
+            samples = (-3.9, 0, 3.9) if space else (-6.4, -3.9, 0, 3.9, 6.4)
             for s in (-1, 1):
                 probe(p - 0.55*z, s*x, layout.CUT[0]/2, f"{name} half width")
                 probe(p - 0.55*z, s*y, layout.CUT[1]/2, f"{name} half height")
@@ -336,7 +338,12 @@ def check_seats(mesh, features):
                             probe(p + along*y - depth*z, s*x, CLIP_SPAN/2, f"{name} clip wall")
                 for along in (-6, 6):
                     probe(p + s*7.4*x + along*y - 4*z, z, 4 - STOCK, f"{name} seat corner")
-                if s < 0 or not space:
+                if not space:
+                    # Below the clips the front and rear walls must stay at the bore.
+                    for across in (-6, 0, 6):
+                        for depth in (STOCK + 0.05, WEB - 0.35):
+                            probe(p + across*x - depth*z, s*y, layout.CUT[1]/2, f"{name} end wall")
+                elif s < 0:
                     probe(p + s*7.4*y - 4*z, z, 4 - STOCK, f"{name} seat edge")
                 for axis in (x, y):
                     probe(p + s*7.4*axis + 2*z, -z, 2, f"{name} seat")
@@ -437,7 +444,7 @@ def export(body, features):
                 pitch_x=layout.PITCH_X, pitch_y=layout.PITCH_Y,
                 rise=RISE, flat_width=2*FLAT, blend_length=BLEND, radius=RADIUS,
                 wing_angle_deg=math.degrees(ANGLE), stock=WEB, clip=STOCK, seat_stock=STOCK,
-                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=CLIP_LENGTH,
+                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=layout.CUT[1],
                 rim=RIM, rim_width=RIM_WIDTH, rear_ports=dict(J1=USB, SW71=POWER_SLOT),
                 wire_relief=round(STOCK - WIRE_SKIN, 3), stabilizer_pitch=2*STAB_OFFSET, openings=features,
                 screw=SCREW, mounts=[dict(ref=ref, centre=p.origin.toTuple(), normal=p.zDir.toTuple())

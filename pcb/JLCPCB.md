@@ -1,6 +1,6 @@
 # Ordering FatBee PCB 2.5 at JLCPCB
 
-Pair this board with [faceplate 1.15 and tray 1.12](../3d_print/README.md). Order the board flat. **Start with bare boards.** Check the bend and a few sockets before spending money on assembly. This revision has not yet been tested in hardware.
+Pair this board with [faceplate 1.16 and tray 1.12](../3d_print/README.md). Order the board flat. **Start with bare boards.** Check the bend and a few sockets before spending money on assembly. This revision has not yet been tested in hardware.
 
 ## Files to upload
 

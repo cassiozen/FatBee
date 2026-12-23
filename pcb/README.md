@@ -20,7 +20,7 @@ Viewed from underneath. U1 and the sockets have no 3D model and appear as pads.
 | Finish | ENIG, green solder mask, white silkscreen, tented vias |
 | Routing | Tracks ≥ 0.20 mm; 0.60/0.30 mm vias; 0.15 mm clearance rule; 0.30 mm copper to edge |
 | Assembly | Bottom only, 23 part numbers, 166 placements. J3 is four bare programming holes. |
-| Matching prints | Faceplate **1.15** with tray **1.12**. No socket spacers for this prototype. |
+| Matching prints | Faceplate **1.16** with tray **1.12**. No socket spacers for this prototype. |
 
 PCB 2.5 replaces the 2.4 controller with an **EBYTE E73-2G4M08S1C** ([C356849](https://jlcpcb.com/partdetail/C356849)). The 43-pad footprint and [GPIO map](#zmk-bring-up) are incompatible with 2.4. The key matrix, outline, mounting pattern, ports and case are unchanged. D5 moved 1.30 mm toward the typist to clear the new row tracks.
 
