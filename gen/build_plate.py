@@ -24,9 +24,10 @@ STOCK = 1.1                     # uniform switch and stabilizer seat thickness
 WEB = 2.4                       # ribs between the underside pockets
 CONTACT = 2.1                   # original screw boss and post depth, measured from the top
 CLIP_SPAN = 16.8                # underside relief extends 1.5 mm past each clip side
+CLIP_LENGTH = 12.7              # retain 0.6 mm of full web at each end of the 13.9 mm bore
 SEAT_LENGTH = 16.0             # upper spotface still supports the switch across the bend
 PIN_RADIUS, CENTRE_RADIUS = 0.75, 3.0
-RIM = 3.8                       # flange depth below the continuous top; also sets tray ledge
+RIM = 6.0                       # flange depth below the continuous top; also sets tray ledge
 RIM_WIDTH = 3.4
 STAB_OFFSET = 12.0              # 24 mm centres, independent of keycap width
 STAB_WIDTH = 6.4
@@ -178,8 +179,8 @@ def tools():
 
 
 def clip_pocket():
-    # Match the opening's height and corner radius; only widen it along local X.
-    return rounded(CLIP_SPAN, layout.CUT[1], -5, -STOCK)
+    # Leave the clip travel and shelf thickness unchanged; shorten only along local Y.
+    return rounded(CLIP_SPAN, CLIP_LENGTH, -5, -STOCK)
 
 
 def export_switch_coupon():
@@ -326,7 +327,8 @@ def check_seats(mesh, features):
         if ":" not in name:
             space = name in ("LSPC", "RSPC")
             # Check both ends of the straight pocket walls; spacebars have a wire channel.
-            samples = (-3.9, 0, 3.9) if space else (-6.4, -3.9, 0, 3.9, 6.4)
+            end = CLIP_LENGTH/2 - 0.55  # just inside the corner radii
+            samples = (-3.9, 0, 3.9) if space else (-end, -3.9, 0, 3.9, end)
             for s in (-1, 1):
                 probe(p - 0.55*z, s*x, layout.CUT[0]/2, f"{name} half width")
                 probe(p - 0.55*z, s*y, layout.CUT[1]/2, f"{name} half height")
@@ -339,6 +341,9 @@ def check_seats(mesh, features):
                 for along in (-6, 6):
                     probe(p + s*7.4*x + along*y - 4*z, z, 4 - STOCK, f"{name} seat corner")
                 if not space:
+                    # Probe both restored ends of each side shelf below the lip.
+                    for side in (-1, 1):
+                        probe(p + side*7.4*x - (STOCK + 0.5)*z, s*y, CLIP_LENGTH/2, f"{name} clip end")
                     # Below the clips the front and rear walls must stay at the bore.
                     for across in (-6, 0, 6):
                         for depth in (STOCK + 0.05, WEB - 0.35):
@@ -390,11 +395,12 @@ def check_seats(mesh, features):
         probe((0, v, RISE + 2), (0, 0, -1), 2, "crown")
     for v in (-60, REAR - 1):
         probe((0, v, RISE + 2), (0, 0, -1), 2, "flush end rim")
-    rim_u = HALF_WIDTH - 2.3
+    # The normal moves inward with depth; keep the ray inside the vertical flange walls.
+    rim_u = HALF_WIDTH - RIM_WIDTH/2
     for u, depth in ((0, WEB), (60, WEB), (rim_u, RIM), (-rim_u, RIM)):
         x, z, angle = surface(u)
         n = np.array([math.sin(angle), 0, math.cos(angle)])
-        probe(np.array([x, 52, z]) - 5*n, n, 5 - depth, "rib / rim thickness")
+        probe(np.array([x, 52, z]) - (RIM + 1)*n, n, RIM + 1 - depth, "rib / rim thickness")
     roof = layout.PLATE_TO_PCB + layout.PCB_T + USB["axis_below_pcb"] - USB["height"]/2
     assert roof >= 1.4
     for y in (56, 60):
@@ -444,7 +450,7 @@ def export(body, features):
                 pitch_x=layout.PITCH_X, pitch_y=layout.PITCH_Y,
                 rise=RISE, flat_width=2*FLAT, blend_length=BLEND, radius=RADIUS,
                 wing_angle_deg=math.degrees(ANGLE), stock=WEB, clip=STOCK, seat_stock=STOCK,
-                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=layout.CUT[1],
+                contact=CONTACT, clip_span=CLIP_SPAN, clip_length=CLIP_LENGTH,
                 rim=RIM, rim_width=RIM_WIDTH, rear_ports=dict(J1=USB, SW71=POWER_SLOT),
                 wire_relief=round(STOCK - WIRE_SKIN, 3), stabilizer_pitch=2*STAB_OFFSET, openings=features,
                 screw=SCREW, mounts=[dict(ref=ref, centre=p.origin.toTuple(), normal=p.zDir.toTuple())
