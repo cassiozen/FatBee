@@ -22,7 +22,7 @@ from build_plate import board_point
 from soft_arc import ARCH, PALM
 
 OUT = plate.OUT
-TRAY_REV = "1.12"  # higher palm rest, same plate and PCB as tray 1.11
+TRAY_REV = "1.13"  # deeper ledge for faceplate 1.17, unchanged PCB stops
 CASE_BLACK = (0.10, 0.10, 0.10)   # matte black, sRGB for STEP previews
 FLOOR = -7.5                      # inside face; plate side-edge top = 0
 BOTTOM = FLOOR - 2.4
@@ -586,7 +586,9 @@ def check_hardware(tray, upper):
                 .offset2D(0.5, kind="intersection").extrude(depth).val())
     sockets = [envelope.moved(plate.frame(k.u, k.v, k.rot, k.name in ("LSPC", "RSPC")).location)
                for k in design.KEYS]
-    assert tray.intersect(cq.Compound.makeCompound(sockets)).Volume() < 1e-6, "socket interference"
+    socket_group = cq.Compound.makeCompound(sockets)
+    assert tray.intersect(socket_group).Volume() < 1e-6, "socket interference"
+    assert upper.intersect(socket_group).Volume() < 1e-6, "flange fouls socket"
     print(f"{len(sockets)} socket envelopes clear with 0.5 mm lateral allowance")
 
     # The local footprint has no vendor STEP. Check U1 at its actual angle,

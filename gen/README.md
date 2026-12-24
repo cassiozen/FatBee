@@ -51,9 +51,9 @@ This is a generator for this 69-key design, not an arbitrary KLE converter. Chan
 5. `build_tray.py` uses that STEP and the faceplate to check support bores, screws, ports, socket envelopes and U1 clearance. It probes the exported 3MF for the plate contacts and separate PCB stops. In `tray.json`, `pcb_rev` identifies the mounting pattern (still 2.4 for PCB 2.5), `tray_rev` the print revision.
 6. `check_reliefs.py` checks the stops and screw necks against the KiCad back courtyards and the **actual Gerber ZIP**. It matches via centres to the plated drills and requires 1 mm from each support edge to the full via copper ring, even under solder mask. It checks the routed slots, circular ends, drills and continuous end bands with two cutter diameters. `battery_fit.py` checks a nominal cell, connector and lead envelope.
 
-Faceplate 1.16 widens each regular 13.8 × 13.9 mm opening (`layout.CUT`) to 16.8 × 13.9 mm on the underside. The two clip shelves are 1.10 mm thick (`STOCK`); the front and rear walls continue to the underside without a step. The upper spotface across the bend stays 16.8 × 16.0 mm. Each spacebar retains a shared recess for the switch and both stabilizers, with 1.00 mm left over the wire channel (`WIRE_SKIN`). The plate and both fit samples use the same switch cutter.
+Faceplate 1.17 keeps the 13.8 × 13.9 mm switch opening (`layout.CUT`). The underside cutter for regular switches spans 16.8 × 12.7 mm (`CLIP_SPAN` × `CLIP_LENGTH`), restoring 0.6 mm of full web at each end of the two side recesses compared with 1.16. The shelves remain 1.10 mm thick (`STOCK`) and the upper spotface across the bend stays 16.8 × 16.0 mm. Each spacebar retains a shared recess for the switch and both stabilizers, with 1.00 mm left over the wire channel (`WIRE_SKIN`). The plate and both fit samples use the same switch cutter.
 
-The 2.1 mm post contact depth (`CONTACT`) is independent of the 2.4 mm ribs (`WEB`). The 3.8 mm flange (`RIM`) extends down from the same curved top as the ribs. The tray uses that depth only at the ledge, clear of the PCB stops. H3, H4 and H7 follow the Shift row. H9 moved 0.30 mm inward along the left wing to clear R.
+The 2.1 mm post contact depth (`CONTACT`) is independent of the 2.4 mm ribs (`WEB`). The 6.0 mm flange (`RIM`) extends down from the same curved top as the ribs. Tray 1.13 uses that depth only at the matching ledge, 2.2 mm deeper than tray 1.12. The PCB stops and screw bosses are unchanged. H3, H4 and H7 follow the Shift row. H9 moved 0.30 mm inward along the left wing to clear R.
 
 If a switch or via moves, recheck `ALTERNATES`, `SHARED_LANDS` and `PIN_KEYS` in `build_tray.py`. Shared offsets are relative to the first key in each group. No socket's path to its assigned stop may cross a relief. The generator checks at least 12 mm between PCB stop centres and a socket-to-stop distance under 13 mm. Only `K` is exempt: the cell is directly underneath, so the nearest stop must be within 21 mm. These are layout limits, not a load test.
 
@@ -83,7 +83,7 @@ The community model is not bundled. These are nominal clearance checks, not meas
 
 Use the stop's own **flat PCB X** after rotating the key-local offset, not the switch centre or world X. The 0.6 mm board's neutral radius is 206.608 mm. The first 10 mm on either side of the ridge are flat. Beyond that, divide the remaining developed distance by the neutral radius to get the tilt in radians, capped at the wing angle (5.463°). Left is negative, right positive.
 
-| Bearing on tray 1.12 | Flat X (mm) | Normal tilt at centre |
+| Bearing on tray 1.13 | Flat X (mm) | Normal tilt at centre |
 |---|---:|---:|
 | Left spacebar | −28.946 | −5.254° |
 | F / V | −26.630 | −4.612° |
